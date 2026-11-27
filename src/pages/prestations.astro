@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import ContactBar from '../components/ContactBar.astro';
+import PrestaCard from '../components/PrestaCard.astro';
+import { site } from '../site';
+import { prestationsAvecPrix } from '../lib/tarifs';
+
+const prestations = await prestationsAvecPrix(); // prix modifiables dans l'admin : page rendue à chaque visite
+---
+<Base titre="Prestations" description="Nettoyage, mécanique, CarPlay : les services M&Auto, à l’atelier ou à domicile.">
+  <section>
+    <div class="wrap">
+      <h1 class="titre-section entree">Nos prestations</h1>
+      <p class="muted intro entree" style="--d: 1">À l’atelier ({site.adresse}) ou chez vous. {site.zone}.</p>
+      <div class="grille grille-4">
+        {prestations.map((p, i) => <PrestaCard p={p} i={i} complet />)}
+      </div>
+      <p class="muted">Tarifs indicatifs, devis gratuit selon le véhicule et l’intervention.</p>
+    </div>
+  </section>
+  <section>
+    <div class="wrap">
+      <div class="appel carte reveal">
+        <h2>Demander un devis</h2>
+        <ContactBar />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .intro { max-width: 60ch; margin-bottom: 2rem; }
+</style>

@@ -1,0 +1,62 @@
+---
+import Icone from './Icone.astro';
+import type { Prestation } from '../lib/tarifs';
+// `i` : position (affiche 01, 02…). `complet` : avec le texte détaillé (page Prestations).
+const { p, i, complet = false } = Astro.props as { p: Prestation; i: number; complet?: boolean };
+const Tag = complet ? 'article' : 'a';
+---
+<Tag class="carte presta reveal" href={complet ? undefined : '/prestations/'}>
+  {complet && (
+    <div class="media charge">
+      <img src={p.photo} alt="" width="800" height="600" loading="lazy" decoding="async" />
+    </div>
+  )}
+  <div class="carte-corps">
+    <span class="num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+    <span class="icone" aria-hidden="true"><Icone nom={p.icone} /></span>
+    <h3>{p.titre}</h3>
+    {complet && <p>{p.texte}</p>}
+    <div class="prix btn">{p.prix}</div>
+  </div>
+</Tag>
+
+<style>
+  .presta {
+    display: flex; flex-direction: column; text-decoration: none;
+    transition: transform .35s var(--ease), border-color .3s, box-shadow .35s;
+  }
+  .presta:hover { transform: translateY(-4px); border-color: var(--line-fort); box-shadow: 0 16px 40px -20px rgb(0 0 0 / .9); }
+  /* Colonne qui remplit la carte : le prix (margin-top: auto) tombe en bas, aligné d'une carte à l'autre */
+  .carte-corps { position: relative; flex: 1; display: flex; flex-direction: column; align-items: flex-start; }
+  .media { aspect-ratio: 16 / 9; overflow: hidden; }
+  .media img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s var(--ease); }
+  .presta:hover .media img { transform: scale(1.04); }
+  /* Sous une photo, la pastille icône chevauche le bord de l'image */
+  .media + .carte-corps .icone { position: relative; margin-top: -2.6rem; }
+  .num {
+    position: absolute; top: .4rem; right: 1rem;
+    font: 700 3.2rem/1 var(--titre);
+    color: transparent; -webkit-text-stroke: 1px #3b414a;
+    transition: -webkit-text-stroke-color .3s;
+  }
+  .presta:hover .num { -webkit-text-stroke-color: var(--line-fort); }
+  .icone {
+    display: grid; place-items: center;
+    width: 3rem; height: 3rem; margin-bottom: .9rem;
+    border-radius: 50%;
+    background: var(--surface-2); border: 1px solid var(--line);
+    color: var(--text);
+    transition: background-color .3s;
+  }
+  .icone :global(svg) { width: 1.4rem; height: 1.4rem; }
+  .presta:hover .icone { background: #2c3037; }
+  h3 { padding-right: 3.5rem; }
+  /* Style bouton, mais pas cliquable à part : curseur de la carte, pas d'effet d'appui */
+  .prix {
+    font-size: 1.1rem; padding: .45em 1em; margin-top: auto; cursor: inherit;
+    background-color: #3a3f48; border-color: #575e6a;
+  }
+  .prix:hover, .presta:hover .prix { background-color: #444a54; border-color: #6b7380; }
+  .prix:active { transform: none; }
+  p { color: var(--muted); }
+</style>

@@ -1,0 +1,23 @@
+---
+import { type Vehicule, urlPhoto, srcset, formatPrix, kmAffiche, miseEnCirculation } from '../lib/vehicules';
+const { v } = Astro.props as { v: Vehicule };
+const cover = v.photos[0];
+---
+<a class:list={['carte', 'vcarte', 'reveal', { vendu: v.vendu }]} href={`/v/${v.slug}`}>
+  <div class="media charge">
+    {cover
+      ? <img src={urlPhoto(v.id, cover, 'm')} srcset={srcset(v.id, cover)}
+             sizes="(max-width: 700px) 100vw, 400px" alt={v.titre} loading="lazy" decoding="async"
+             style={`view-transition-name: photo-${v.id}`} />
+      : <div class="sans-photo">Photos à venir</div>}
+    {v.vendu ? <span class="badge-vendu">Vendu</span> : null}
+  </div>
+  <div class="carte-corps">
+    <h3>{v.titre}</h3>
+    <div class="muted infos-carte">{miseEnCirculation(v)} · {kmAffiche(v)} ·{v.carburant} · {v.boite}</div>
+    <div class="pied-carte">
+      <span class="prix">{formatPrix(v.prix)}</span>
+      <span class="voir">{v.photos.length} photos →</span>
+    </div>
+  </div>
+</a>

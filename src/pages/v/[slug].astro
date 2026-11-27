@@ -1,0 +1,191 @@
+---
+import Base from '../../layouts/Base.astro';
+import ContactBar from '../../components/ContactBar.astro';
+import { getVehicule, urlPhoto, srcset, formatPrix, kmAffiche, miseEnCirculation } from '../../lib/vehicules';
+
+const v = await getVehicule({ slug: Astro.params.slug });
+if (!v) Astro.response.status = 404;
+
+const dateFr = (d: string) => d.split('-').reverse().join('/');
+const ouiNon = (n: number | null) => (n == null ? null : n ? 'Oui' : 'Non');
+const tuiles = v ? [
+  ['Mise en circulation', miseEnCirculation(v)],
+  ['Kilométrage', kmAffiche(v)],
+  ['Carburant', v.carburant],
+  ['Boîte', v.boite],
+] : [];
+const caracs: [string, string | number | null][] = v ? [
+  ['Puissance', v.puissance_ch && `${v.puissance_ch} ch`],
+  ['Puissance fiscale', v.cv_fiscaux && `${v.cv_fiscaux} CV`],
+  ['Couleur', v.couleur],
+  ['Portes', v.portes],
+  ['Places', v.places],
+  ['Propriétaires', v.proprietaires],
+  ['Carnet d’entretien', ouiNon(v.carnet_entretien)],
+  ['Contrôle technique', v.date_ct && dateFr(v.date_ct)],
+] : [];
+const caracsRemplies = caracs.filter(([, val]) => val != null && val !== '');
+const equipements = v?.equipements.split('\n').map((e) => e.trim()).filter(Boolean) ?? [];
+---
+{!v ? (
+  <Base titre="Véhicule introuvable" noindex>
+    <section><div class="wrap">
+      <h1>Véhicule introuvable</h1>
+      <p><a class="btn" href="/vehicules/">Voir les véhicules disponibles</a></p>
+    </div></section>
+  </Base>
+) : (
+  <Base
+    titre={`${v.titre} — ${formatPrix(v.prix)}`}
+    description={`${miseEnCirculation(v)} · ${kmAffiche(v)} ·${v.carburant} · ${v.boite} — ${v.photos.length} photos HD`}
+    image={v.photos[0] && urlPhoto(v.id, v.photos[0], 'm')}
+  >
+    <section class="haut">
+      <div class="wrap">
+        <a class="lien-fleche retour" href="/vehicules/"><span>←</span> Tous les véhicules</a>
+      </div>
+      <div class="wrap fiche">
+        <div>
+          {v.photos.length ? (
+            <div id="galerie" class="galerie">
+              {v.photos.map((p, i) => (
+                <a href={urlPhoto(v.id, p, 'l')} data-pswp-width={p.w} data-pswp-height={p.h}
+                   data-pswp-srcset={srcset(v.id, p)} target="_blank"
+                   class:list={['charge', { principale: i === 0 }]} style={`--i: ${i}`}>
+                  <img src={urlPhoto(v.id, p, i === 0 ? 'm' : 's')} srcset={srcset(v.id, p)}
+                       sizes={i === 0 ? '(max-width: 900px) 100vw, 760px' : '(max-width: 900px) 33vw, 190px'}
+                       alt={`${v.titre} — photo ${i + 1}`} loading={i === 0 ? 'eager' : 'lazy'} decoding="async"
+                       fetchpriority={i === 0 ? 'high' : undefined}
+                       style={i === 0 ? `view-transition-name: photo-${v.id}` : undefined} />
+                  {i === 0 && <span class="compteur">⤢ {v.photos.length} photos</span>}
+                </a>
+              ))}
+            </div>
+          ) : <div class="carte sans-photo galerie-vide">Photos à venir</div>}
+        </div>
+
+        <aside class="panneau carte entree">
+          {v.vendu ? <span class="badge-vendu statique">Vendu</span> : null}
+          <h1>{v.titre}</h1>
+          <div class="prix gros">{formatPrix(v.prix)}</div>
+          <dl class="tuiles">
+            {tuiles.map(([k, val]) => <div><dt>{k}</dt><dd>{val}</dd></div>)}
+          </dl>
+          {!v.vendu && <ContactBar />}
+          {v.lien_leboncoin && !v.vendu && (
+            <a class="btn lbc" href={v.lien_leboncoin} target="_blank" rel="noopener">Voir l’annonce Leboncoin ↗</a>
+          )}
+        </aside>
+      </div>
+    </section>
+
+    <section class="details">
+      <div class="wrap colonnes">
+        {caracsRemplies.length > 0 && (
+          <div class="carte carte-corps reveal">
+            <h2 class="titre-section">Caractéristiques</h2>
+            <dl class="caracs">
+              {caracsRemplies.map(([k, val]) => <div><dt>{k}</dt><dd>{val}</dd></div>)}
+            </dl>
+          </div>
+        )}
+        {equipements.length > 0 && (
+          <div class="carte carte-corps reveal">
+            <h2 class="titre-section">Équipements</h2>
+            <ul class="equip">{equipements.map((e) => <li>{e}</li>)}</ul>
+          </div>
+        )}
+      </div>
+      {v.description && (
+        <div class="wrap">
+          <div class="carte carte-corps description reveal">
+            <h2 class="titre-section">Description</h2>
+            <p>{v.description}</p>
+          </div>
+        </div>
+      )}
+    </section>
+  </Base>
+)}
+
+<script>
+  import PhotoSwipeLightbox from 'photoswipe/lightbox';
+  import 'photoswipe/style.css';
+
+  if (document.getElementById('galerie')) {
+    new PhotoSwipeLightbox({
+      gallery: '#galerie',
+      children: 'a',
+      bgOpacity: 0.94,
+      pswpModule: () => import('photoswipe'),
+    }).init();
+  }
+</script>
+
+<style>
+  .haut { padding-top: 1.5rem; }
+  .retour { display: inline-block; margin-bottom: 1rem; }
+  .retour:hover span { transform: translateX(-4px); }
+  .fiche { display: grid; gap: 1.5rem; }
+  @media (min-width: 900px) {
+    .fiche { grid-template-columns: minmax(0, 1fr) 380px; align-items: start; }
+    .panneau { position: sticky; top: 84px; }
+  }
+
+  /* Galerie : grande photo + vignettes qui apparaissent en cascade */
+  .galerie { display: grid; grid-template-columns: repeat(4, 1fr); gap: .45rem; }
+  .galerie a {
+    position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 8px;
+    animation: monte .6s calc(min(var(--i), 12) * 45ms) var(--ease) both;
+  }
+  .galerie a.principale { grid-column: 1 / -1; aspect-ratio: 16 / 10; border-radius: var(--radius); animation: none; }
+  .galerie img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease), filter .3s; }
+  .galerie a:hover img { transform: scale(1.05); }
+  .galerie a:not(.principale):hover img { filter: brightness(1.1); }
+  .galerie a::after {
+    content: ''; position: absolute; inset: 0; border-radius: inherit;
+    box-shadow: inset 0 0 0 2px rgb(255 255 255 / .6); opacity: 0; transition: opacity .2s;
+  }
+  .galerie a:hover::after { opacity: 1; }
+  .compteur {
+    position: absolute; right: .8rem; bottom: .8rem;
+    padding: .35rem .75rem; border-radius: 999px;
+    background: rgb(20 22 26 / .7); backdrop-filter: blur(6px);
+    font-size: .9rem; font-weight: 600;
+  }
+  @media (max-width: 600px) { .galerie { grid-template-columns: repeat(3, 1fr); } }
+  .galerie-vide { aspect-ratio: 16 / 10; }
+
+  /* Panneau prix + contact */
+  .panneau {
+    display: grid; gap: 1rem; align-content: start;
+    padding: 1.4rem;
+  }
+  .panneau h1 { margin: 0; font-size: clamp(1.5rem, 3vw, 2rem); }
+  .gros { font-size: 2.6rem; }
+  .badge-vendu.statique { position: static; justify-self: start; }
+  .tuiles { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin: 0; }
+  .tuiles div { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: .55rem .75rem; }
+  .tuiles dt { color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; }
+  .tuiles dd { margin: 0; font-weight: 700; }
+  .lbc { width: 100%; }
+
+  /* Détails */
+  .details { padding-top: 0; }
+  .colonnes { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); margin-bottom: 1.25rem; }
+  .caracs { display: grid; margin: 0; }
+  .caracs div { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; border-bottom: 1px dashed var(--line); }
+  .caracs div:last-child { border-bottom: 0; }
+  .caracs dt { color: var(--muted); }
+  .caracs dd { margin: 0; font-weight: 600; text-align: right; }
+  .equip { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+  .equip li {
+    padding: .35rem .8rem .35rem .7rem; border-radius: 999px;
+    background: var(--surface-2); border: 1px solid var(--line);
+    font-size: .95rem;
+    transition: border-color .2s;
+  }
+  .equip li::before { content: '✓'; color: var(--muted); font-weight: 700; margin-right: .45rem; }
+  .equip li:hover { border-color: var(--line-fort); }
+  .description p { white-space: pre-line; margin: 0; color: #d5d8dd; }
+</style>

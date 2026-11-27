@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import VehicleCard from '../../components/VehicleCard.astro';
+import { listVehicules } from '../../lib/vehicules';
+
+const vehicules = await listVehicules();
+const nbDispo = vehicules.filter((v) => !v.vendu).length;
+---
+<Base titre="Véhicules d’occasion" description="Tous les véhicules M&Auto, avec galerie photo complète en haute définition.">
+  <section>
+    <div class="wrap">
+      <h1 class="titre-section entree">Véhicules</h1>
+      <p class="muted entree" style="--d: 1">
+        <strong>{nbDispo}</strong> véhicule{nbDispo > 1 ? 's' : ''} disponible{nbDispo > 1 ? 's' : ''} · galeries photo complètes en HD
+      </p>
+      {vehicules.length
+        ? <div class="grille">{vehicules.map((v) => <VehicleCard v={v} />)}</div>
+        : <p class="muted">Aucun véhicule pour le moment.</p>}
+    </div>
+  </section>
+</Base>

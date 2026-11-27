@@ -1,0 +1,91 @@
+---
+import { env } from 'cloudflare:workers';
+import Base from '../../layouts/Base.astro';
+import AdminBar from '../../components/AdminBar.astro';
+import Icone from '../../components/Icone.astro';
+import { site } from '../../site';
+
+type Demande = {
+  id: number; prestation: string; lieu: string; vehicule: string; date_souhaitee: string; moment: string;
+  precisions: string; nom: string; telephone: string; traitee: number; cree_le: number;
+};
+// À traiter d'abord, puis les plus récentes.
+const { results: demandes } = await env.DB.prepare(
+  'SELECT * FROM demandes ORDER BY traitee, cree_le DESC LIMIT 200',
+).all<Demande>();
+
+const LIEUX: Record<string, string> = { atelier: 'À l’atelier', domicile: 'À domicile' };
+const MOMENTS: Record<string, string> = { matin: 'le matin', 'apres-midi': 'l’après-midi', indifferent: '' };
+const recue = (ts: number) =>
+  new Date(ts * 1000).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'short', timeStyle: 'short' });
+const creneau = (d: Demande) =>
+  [d.date_souhaitee ? d.date_souhaitee.split('-').reverse().join('/') : 'Date libre', MOMENTS[d.moment]].filter(Boolean).join(', ');
+
+// Numéro saisi librement par le client (« 06 12 34 56 78 », « +32 470… ») → chiffres au format international
+// attendus par wa.me (« 33612345678 »), ou null si on ne sait pas le convertir (le bouton WhatsApp est alors masqué).
+function versWhatsApp(telephone: string): string | null {
+  const brut = telephone.trim();
+  let n = brut.replace(/\D/g, '');
+  if (brut.startsWith('+')) n = n.replace(/^330(?=\d{9}$)/, '33');  // « +33 (0)6… » : le 0 est en trop
+  else if (n.startsWith('00')) n = n.slice(2);                     // « 0032 470… »
+  else if (/^0[1-9]\d{8}$/.test(n)) n = `33${n.slice(1)}`;         // numéro français « 06… »
+  else return null;
+  return /^\d{8,15}$/.test(n) ? n : null;
+}
+---
+<Base titre="Demandes" admin>
+  <AdminBar />
+  <section>
+    <div class="wrap">
+      <h1>Demandes de réservation</h1>
+      {!demandes.length && <p class="muted">Aucune demande pour le moment. Elles arrivent ici depuis le bouton « Réserver » du site.</p>}
+      <ul class="liste">
+        {demandes.map((d) => {
+          const wa = versWhatsApp(d.telephone);
+          const message = `Bonjour ${d.nom}, c’est ${site.nom} suite à votre demande (${d.prestation}).`;
+          return (
+            <li class:list={['carte', 'demande', { traitee: d.traitee }]}>
+              <div class="haut">
+                <strong>{d.nom}</strong>
+                <span class="muted">reçue le {recue(d.cree_le)}</span>
+                {d.traitee ? <span class="etat">Traitée</span> : <span class="etat nouvelle">À traiter</span>}
+              </div>
+              <p class="presta">{d.prestation}</p>
+              <p class="muted">{LIEUX[d.lieu]} · {d.vehicule} · {creneau(d)}</p>
+              {d.precisions && <p class="precisions">{d.precisions}</p>}
+              <div class="btns">
+                <a class="btn" href={`tel:${d.telephone.replace(/[^\d+]/g, '')}`}><Icone nom="tel" />{d.telephone}</a>
+                {wa && <a class="btn" href={`https://wa.me/${wa}?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener"><Icone nom="whatsapp" />WhatsApp</a>}
+                <form method="post" action="/api/admin/demande">
+                  <input type="hidden" name="id" value={d.id} />
+                  <button class="btn" name="_action" value={d.traitee ? 'rouvrir' : 'traiter'}>
+                    {d.traitee ? 'Remettre à traiter' : '✓ Marquer traitée'}
+                  </button>
+                </form>
+                <form method="post" action="/api/admin/demande" onsubmit="return confirm('Supprimer définitivement cette demande ?')">
+                  <input type="hidden" name="id" value={d.id} />
+                  <button class="btn" name="_action" value="supprimer">Supprimer</button>
+                </form>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .liste { list-style: none; padding: 0; display: grid; gap: .8rem; }
+  .demande { padding: 1rem 1.2rem; display: grid; gap: .4rem; }
+  .demande.traitee { opacity: .6; }
+  .demande p { margin: 0; }
+  .haut { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .8rem; }
+  .haut strong { font-size: 1.1rem; }
+  .etat { margin-left: auto; font-size: .8rem; font-weight: 700; padding: .1rem .6rem; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+  .etat.nouvelle { background: var(--red); color: #fff; }
+  .presta { font-weight: 600; }
+  .precisions { white-space: pre-line; padding: .6rem .8rem; border-radius: 8px; background: var(--surface-2); }
+  .btns { margin-top: .4rem; }
+  .btns form { margin: 0; }
+</style>

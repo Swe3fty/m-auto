@@ -1,0 +1,47 @@
+---
+import Base from '../../layouts/Base.astro';
+import AdminBar from '../../components/AdminBar.astro';
+import { listVehicules, urlPhoto, formatPrix } from '../../lib/vehicules';
+
+const vehicules = await listVehicules();
+const supprime = Astro.url.searchParams.has('supprime');
+---
+<Base titre="Admin" admin>
+  <AdminBar />
+  <section>
+    <div class="wrap">
+      <div class="entete">
+        <h1>Mes annonces</h1>
+        <a class="btn btn-red" href="/admin/vehicule">+ Nouveau véhicule</a>
+      </div>
+      {supprime && <p class="info">Véhicule supprimé.</p>}
+      <ul class="liste">
+        {vehicules.map((v) => (
+          <li class="carte">
+            {v.photos[0]
+              ? <img src={urlPhoto(v.id, v.photos[0], 's')} alt="" width="96" height="72" />
+              : <div class="vide"></div>}
+            <div>
+              <strong>{v.titre}</strong>
+              <div class="muted">{formatPrix(v.prix)} · {v.photos.length} photo(s) {v.vendu ? '· VENDU' : ''}</div>
+            </div>
+            <div class="btns">
+              <a class="btn" href={`/admin/vehicule?id=${v.id}`}>Modifier</a>
+              <a class="btn" href={`/v/${v.slug}`} target="_blank">Voir</a>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {!vehicules.length && <p class="muted">Aucun véhicule. Commencez par « Nouveau véhicule ».</p>}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .entete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
+  .liste { list-style: none; padding: 0; display: grid; gap: .6rem; }
+  .liste li { display: grid; grid-template-columns: 96px 1fr auto; gap: 1rem; align-items: center; padding: .6rem; }
+  .liste img, .vide { width: 96px; height: 72px; object-fit: cover; border-radius: 6px; background: var(--surface-2); }
+  @media (max-width: 600px) { .liste li { grid-template-columns: 72px 1fr; } .liste img, .vide { width: 72px; height: 54px; } .liste .btns { grid-column: 1 / -1; } }
+  .info { color: #6fdc8c; }
+</style>

@@ -1,0 +1,36 @@
+---
+// Logo vectoriel redessiné d'après le visuel Instagram (engrenage chromé + « M&Auto » italique + trait rouge).
+// `papier` : version foncée pour fond blanc (devis, factures imprimés).
+const { hauteur = 44, tourne = false, papier = false } = Astro.props;
+const gid = `chrome-${Math.random().toString(36).slice(2, 8)}`; // id unique : le logo peut apparaître plusieurs fois
+const teintes = papier ? ['#7a7f88', '#2b2e33', '#5d6168'] : ['#ffffff', '#9a9aa2', '#e8e8ec'];
+---
+<svg viewBox="0 0 330 100" height={hauteur} role="img" aria-label="M&Auto" class:list={['logo-svg', { tourne }]}>
+  <defs>
+    <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color={teintes[0]} />
+      <stop offset=".5" stop-color={teintes[1]} />
+      <stop offset="1" stop-color={teintes[2]} />
+    </linearGradient>
+  </defs>
+  <!-- Engrenage : anneau + dents obtenues par un trait en pointillés (12 dents) -->
+  <g class="engrenage" fill="none" stroke={`url(#${gid})`}>
+    <circle cx="50" cy="50" r="40" stroke-width="12" stroke-dasharray="10.47 10.47" />
+    <circle cx="50" cy="50" r="33" stroke-width="9" />
+  </g>
+  <!-- Trait rouge -->
+  <path class="trait" d="M88 74 L324 66 L318 74 L84 80 Z" fill="#e10600" />
+  <text x="94" y="64" fill={papier ? '#14161a' : '#fff'} font-family="'Barlow Condensed', 'Arial Narrow', sans-serif"
+        font-style="italic" font-weight="700" font-size="58" letter-spacing="1">M&amp;Auto</text>
+</svg>
+
+<style>
+  .engrenage { transform-origin: 50px 50px; transform: rotate(-8deg); transition: transform .8s cubic-bezier(.2, .8, .2, 1); }
+  /* L'engrenage tourne d'une dent au survol du lien qui contient le logo */
+  :global(a:hover) > .logo-svg .engrenage { transform: rotate(22deg); }
+  /* Logo du bandeau d'accueil : l'engrenage fait un tour à l'arrivée, le trait rouge se dessine */
+  .tourne .engrenage { animation: tour 1.4s cubic-bezier(.2, .8, .2, 1) both; }
+  .tourne .trait { transform-origin: 84px 77px; animation: trace .9s .5s cubic-bezier(.2, .8, .2, 1) both; }
+  @keyframes tour { from { transform: rotate(-200deg); } }
+  @keyframes trace { from { transform: scaleX(0); } }
+</style>

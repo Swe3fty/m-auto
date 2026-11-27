@@ -1,0 +1,101 @@
+---
+import '../styles/global.css';
+import Logo from '../components/Logo.astro';
+import ContactBar from '../components/ContactBar.astro';
+import Icone from '../components/Icone.astro';
+import Reserver from '../components/Reserver.astro';
+import { site, liens } from '../site';
+
+interface Props {
+  titre: string;
+  description?: string;
+  image?: string;          // chemin ou URL de l'image d'aperçu (partage sur les réseaux, messageries…)
+  noindex?: boolean;
+  admin?: boolean;         // pages d'admin : pas de barre de contact, pas d'indexation
+}
+const { titre, description = site.accroche, image, admin = false } = Astro.props;
+const noindex = Astro.props.noindex || admin;
+const titreComplet = titre === site.nom ? site.nom : `${titre} — ${site.nom}`;
+const imageAbs = image ? new URL(image, Astro.url).href : undefined;
+const page = Astro.url.pathname;
+const navigation = [
+  { href: '/', nom: 'Accueil', actif: page === '/' },
+  { href: '/vehicules/', nom: 'Véhicules', actif: page.startsWith('/vehicules') || page.startsWith('/v/') },
+  { href: '/prestations/', nom: 'Prestations', actif: page.startsWith('/prestations') },
+];
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titreComplet}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.nom} />
+    <meta property="og:title" content={titreComplet} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={Astro.url.href} />
+    {imageAbs && <meta property="og:image" content={imageAbs} />}
+    {imageAbs && <meta name="twitter:card" content="summary_large_image" />}
+    {noindex && <meta name="robots" content="noindex" />}
+  </head>
+  <body>
+    <header class="header">
+      <div class="wrap">
+        <a class="logo" href="/" aria-label="Accueil M&Auto"><Logo /></a>
+        <nav class="nav-verre">
+          {navigation.map((l) => (
+            <a href={l.href} aria-current={l.actif ? 'page' : undefined}>
+              {l.actif && <span class="bulle" aria-hidden="true"></span>}{l.nom}
+            </a>
+          ))}
+        </nav>
+        {!admin && (
+          <button type="button" class="btn btn-red btn-reserver" data-reserver aria-label="Réserver une prestation">
+            <Icone nom="calendrier" /><span>Réserver</span>
+          </button>
+        )}
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="footer">
+      <div class="wrap pied-grille">
+        <div class="pied-marque">
+          <Logo hauteur={46} />
+          <p>{site.accroche}</p>
+          <div class="reseaux">
+            <a href={liens.instagram} target="_blank" rel="noopener"><Icone nom="instagram" />Instagram</a>
+            <a href={liens.tiktok} target="_blank" rel="noopener">TikTok</a>
+          </div>
+        </div>
+        <nav class="pied-col" aria-label="Plan du site">
+          <strong class="titre-pied">Navigation</strong>
+          <a href="/">Accueil</a>
+          <a href="/vehicules/">Véhicules</a>
+          <a href="/prestations/">Prestations</a>
+        </nav>
+        <div class="pied-col">
+          <strong class="titre-pied">Atelier</strong>
+          <span>{site.adresse}</span>
+          <span>{site.zone}</span>
+          <span>{site.horaires}</span>
+        </div>
+      </div>
+      <div class="pied-bas">
+        <div class="wrap">
+          <span>© {new Date().getFullYear()} {site.nom}</span>
+          <span><a href="/mentions-legales/">Mentions légales</a> · <a href="/connexion" rel="nofollow">Admin</a></span>
+        </div>
+      </div>
+    </footer>
+
+    {!admin && <ContactBar fixe />}
+    {!admin && <Reserver />}
+  </body>
+</html>

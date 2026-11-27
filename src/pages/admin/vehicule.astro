@@ -1,0 +1,458 @@
+---
+import Base from '../../layouts/Base.astro';
+import AdminBar from '../../components/AdminBar.astro';
+import { getVehicule, CARBURANTS, BOITES, MOIS } from '../../lib/vehicules';
+
+const idParam = Astro.url.searchParams.get('id');
+const v = idParam ? await getVehicule({ id: Number(idParam) }) : null;
+if (idParam && !v) return Astro.redirect('/admin');
+const ok = Astro.url.searchParams.has('ok');
+const urlPublique = v ? new URL(`/v/${v.slug}`, Astro.url).href : '';
+const annee = new Date().getFullYear();
+const nbDetails = v
+  ? [v.puissance_ch, v.cv_fiscaux, v.couleur, v.portes, v.places, v.proprietaires, v.carnet_entretien, v.date_ct, v.equipements, v.lien_leboncoin]
+      .filter((x) => x != null && x !== '').length
+  : 0;
+---
+<Base titre={v ? `Modifier — ${v.titre}` : 'Nouveau véhicule'} admin>
+  <AdminBar />
+  <section>
+    <div class="wrap admin">
+      <a class="retour" href="/admin">← Mes annonces</a>
+      <div class="entete">
+        <h1>{v ? v.titre : 'Nouveau véhicule'}</h1>
+        {v && <a class="btn" href={`/v/${v.slug}`} target="_blank">Voir la page ↗</a>}
+      </div>
+      {ok && <p class="info" role="status">Enregistré ✔</p>}
+
+      {v && (
+        <div class="carte carte-corps bloc" id="photos" data-id={v.id} data-photos={JSON.stringify(v.photos)}>
+          <div class="bloc-titre">
+            <h2>Photos</h2>
+            <label class="btn btn-red ajout">
+              + Ajouter des photos
+              <input type="file" id="fichiers" accept="image/*" multiple hidden />
+            </label>
+          </div>
+          <p id="statut" class="muted" aria-live="polite"></p>
+          <ol id="liste-photos" class="photos"></ol>
+          <p class="aide">◀ ▶ pour déplacer une photo · la photo n° 1 est la photo principale · enregistré automatiquement</p>
+        </div>
+      )}
+
+      <form method="post" action="/api/admin/vehicule" class="carte carte-corps bloc">
+        {v && <input type="hidden" name="id" value={v.id} />}
+        <h2>Informations</h2>
+
+        <label>Titre
+          <input name="titre" required maxlength="120" value={v?.titre} placeholder="Ex. Renault Clio 4 1.5 dCi 90" />
+        </label>
+
+        <div class="trio">
+          <label>Prix TTC (€)<input name="prix" type="number" inputmode="numeric" required min="0" step="1" value={v?.prix} /></label>
+          <label>Kilométrage<input name="km" type="number" inputmode="numeric" required min="0" step="1" value={v?.km} /></label>
+        </div>
+
+        <fieldset class="choix">
+          <legend>1<sup>re</sup> mise en circulation <small class="muted">— carte grise, case B</small></legend>
+          <div class="trio">
+            <select name="mois_circulation" required aria-label="Mois">
+              <option value="">Mois…</option>
+              {MOIS.map((m, i) => <option value={i + 1} selected={v?.mois_circulation === i + 1}>{m}</option>)}
+            </select>
+            <input name="annee" type="number" inputmode="numeric" required min="1900" max={annee + 1} value={v?.annee}
+                   placeholder="Année" aria-label="Année" />
+          </div>
+        </fieldset>
+
+        <label class="interrupteur">
+          <input type="checkbox" name="km_garanti" role="switch" checked={!!v?.km_garanti} />
+          <span class="piste" aria-hidden="true"></span>
+          <span>Kilométrage garanti <small class="muted">— seulement si vous avez les preuves (carnet, factures, historique). Sinon « non garanti » s’affiche.</small></span>
+        </label>
+
+        <fieldset class="choix">
+          <legend>Carburant</legend>
+          <div class="pastilles">
+            {CARBURANTS.map((c) => (
+              <label><input type="radio" name="carburant" value={c} required checked={v?.carburant === c} /><span>{c}</span></label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset class="choix">
+          <legend>Boîte</legend>
+          <div class="pastilles">
+            {BOITES.map((b) => (
+              <label><input type="radio" name="boite" value={b} required checked={v?.boite === b} /><span>{b}</span></label>
+            ))}
+          </div>
+        </fieldset>
+
+        <label>Description
+          <textarea name="description" maxlength="10000" rows="6" placeholder="État, entretien, points forts…">{v?.description}</textarea>
+        </label>
+
+        <label class="interrupteur">
+          <input type="checkbox" name="vendu" role="switch" checked={!!v?.vendu} />
+          <span class="piste" aria-hidden="true"></span>
+          <span>Véhicule vendu <small class="muted">— reste en ligne avec le badge « Vendu »</small></span>
+        </label>
+
+        <details class="plus">
+          <summary>
+            Plus de détails
+            <span class="muted">{nbDetails ? `(${nbDetails} renseigné${nbDetails > 1 ? 's' : ''})` : '(facultatif)'}</span>
+          </summary>
+          <div class="contenu-plus">
+            <div class="grille-champs">
+              <label>Puissance (ch)<input name="puissance_ch" type="number" inputmode="numeric" min="1" max="2000" value={v?.puissance_ch} /></label>
+              <label>Chevaux fiscaux<input name="cv_fiscaux" type="number" inputmode="numeric" min="1" max="200" value={v?.cv_fiscaux} /></label>
+              <label>Couleur<input name="couleur" maxlength="40" value={v?.couleur} /></label>
+              <label>Portes<input name="portes" type="number" inputmode="numeric" min="1" max="9" value={v?.portes} /></label>
+              <label>Places<input name="places" type="number" inputmode="numeric" min="1" max="9" value={v?.places} /></label>
+              <label>Propriétaires<input name="proprietaires" type="number" inputmode="numeric" min="0" max="50" value={v?.proprietaires} /></label>
+              <label>Contrôle technique<input name="date_ct" type="date" value={v?.date_ct} /></label>
+            </div>
+            <fieldset class="choix">
+              <legend>Carnet d’entretien</legend>
+              <div class="pastilles">
+                <label><input type="radio" name="carnet_entretien" value="1" checked={v?.carnet_entretien === 1} /><span>Oui</span></label>
+                <label><input type="radio" name="carnet_entretien" value="0" checked={v?.carnet_entretien === 0} /><span>Non</span></label>
+                <label><input type="radio" name="carnet_entretien" value="" checked={v?.carnet_entretien == null} /><span>Non précisé</span></label>
+              </div>
+            </fieldset>
+            <label>Équipements <small class="muted">— un par ligne</small>
+              <textarea name="equipements" maxlength="5000" rows="5" placeholder={'Climatisation\nGPS\nRadar de recul'}>{v?.equipements}</textarea>
+            </label>
+            <label>Lien de l’annonce Leboncoin
+              <input name="lien_leboncoin" type="url" pattern="https://(www\.)?leboncoin\.fr/.*" maxlength="500"
+                     value={v?.lien_leboncoin} placeholder="https://www.leboncoin.fr/ad/voitures/…" />
+            </label>
+          </div>
+        </details>
+
+        <div class="barre-envoi">
+          <button class="btn btn-red" type="submit">{v ? 'Enregistrer' : 'Créer, puis ajouter les photos →'}</button>
+        </div>
+      </form>
+
+      {v && (
+        <details class="carte carte-corps bloc partage">
+          <summary><h2>Partager sur Leboncoin</h2></summary>
+          <div class="ligne">
+            <input id="url-publique" value={urlPublique} readonly aria-label="Lien de la page du véhicule" />
+            <button class="btn" type="button" id="copier">Copier le lien</button>
+          </div>
+          <p class="aide">À coller dans la description de l’annonce. Ce lien ne change jamais.</p>
+          <button class="btn" type="button" id="qr-generer" data-url={urlPublique} data-slug={v.slug}>
+            Créer l’image QR code (dernière photo de l’annonce)
+          </button>
+          <div id="qr-resultat" hidden>
+            <img id="qr-apercu" alt="Image QR code à ajouter à l’annonce" />
+            <a class="btn btn-red" id="qr-telecharger">Télécharger l’image</a>
+          </div>
+        </details>
+      )}
+
+      {v && (
+        <form method="post" action="/api/admin/vehicule" class="suppr"
+              onsubmit="return confirm('Supprimer définitivement ce véhicule et toutes ses photos ?')">
+          <input type="hidden" name="_action" value="supprimer" />
+          <input type="hidden" name="id" value={v.id} />
+          <button class="lien-danger" type="submit">Supprimer ce véhicule</button>
+        </form>
+      )}
+    </div>
+  </section>
+</Base>
+
+<script>
+  import QRCode from 'qrcode';
+
+  type Photo = { id: string; ext: string; w: number; h: number };
+  const TAILLES = [['l', 2560], ['m', 1280], ['s', 480]] as const;
+
+  // ---------- Copier le lien ----------
+  document.getElementById('copier')?.addEventListener('click', async (e) => {
+    const champ = document.getElementById('url-publique') as HTMLInputElement;
+    await navigator.clipboard.writeText(champ.value);
+    (e.target as HTMLButtonElement).textContent = 'Copié ✔';
+  });
+
+  // ---------- Photos ----------
+  const bloc = document.getElementById('photos');
+  if (bloc) {
+    const vid = bloc.dataset.id!;
+    let photos: Photo[] = JSON.parse(bloc.dataset.photos!);
+    const liste = document.getElementById('liste-photos')!;
+    const statut = document.getElementById('statut')!;
+    const input = document.getElementById('fichiers') as HTMLInputElement;
+
+    const envoyer = async (fd: FormData): Promise<Photo[]> => {
+      fd.set('vehiculeId', vid);
+      const res = await fetch('/api/admin/photos', { method: 'POST', body: fd });
+      if (!res.ok) throw new Error(await res.text());
+      return res.json();
+    };
+
+    const bouton = (texte: string, classe: string, action: string, id: string, titre: string, desactive = false) => {
+      const b = document.createElement('button');
+      Object.assign(b, { type: 'button', textContent: texte, title: titre, disabled: desactive, className: classe });
+      b.dataset.action = action;
+      b.dataset.id = id;
+      b.setAttribute('aria-label', titre);
+      return b;
+    };
+
+    // `bouge` : photo qui vient d'être déplacée (brève surbrillance pour la retrouver).
+    const afficher = (bouge?: string) => {
+      liste.replaceChildren(...photos.map((p, i) => {
+        const li = document.createElement('li');
+        if (i === 0) li.classList.add('principale');
+        if (p.id === bouge) li.classList.add('bouge');
+
+        const cadre = document.createElement('div');
+        cadre.className = 'cadre';
+        const img = document.createElement('img');
+        img.src = `/photos/v/${vid}/${p.id}-s.${p.ext}`;
+        img.alt = `Photo ${i + 1}`;
+        const num = document.createElement('span');
+        num.className = 'num';
+        num.textContent = i === 0 ? '1 · Principale' : String(i + 1);
+        cadre.append(img, num, bouton('✕', 'suppr', 'supprimer', p.id, `Supprimer la photo ${i + 1}`));
+
+        const fleches = document.createElement('div');
+        fleches.className = 'fleches';
+        fleches.append(
+          bouton('◀', 'fleche', 'gauche', p.id, `Déplacer la photo ${i + 1} avant`, i === 0),
+          bouton('▶', 'fleche', 'droite', p.id, `Déplacer la photo ${i + 1} après`, i === photos.length - 1),
+        );
+        li.append(cadre, fleches);
+        return li;
+      }));
+    };
+    afficher();
+
+    // Les actions partent au serveur une par une, dans l'ordre des clics (pas de mélange si on clique vite).
+    let file = Promise.resolve();
+    liste.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-action]');
+      if (!b || b.disabled) return;
+      const action = b.dataset.action!;
+      const id = b.dataset.id!;
+      if (action === 'supprimer' && !confirm('Supprimer cette photo ?')) return;
+
+      // Affichage immédiat, sans attendre le serveur.
+      const i = photos.findIndex((p) => p.id === id);
+      const nouvel = [...photos];
+      const [p] = nouvel.splice(i, 1);
+      if (action === 'gauche') nouvel.splice(i - 1, 0, p);
+      if (action === 'droite') nouvel.splice(i + 1, 0, p);
+      photos = nouvel;
+      afficher(action === 'supprimer' ? undefined : id);
+
+      file = file.then(async () => {
+        const fd = new FormData();
+        fd.set('action', action);
+        fd.set('photoId', id);
+        // L'affichage local fait foi : la réponse d'un clic ancien ne doit pas annuler les clics suivants déjà affichés.
+        try {
+          await envoyer(fd);
+        } catch (err) {
+          statut.textContent = `Erreur : ${(err as Error).message} — rechargez la page.`;
+        }
+      });
+    });
+
+    // Redimensionne dans le navigateur : 2560 → 1280 → 480 px (chaque taille part de la précédente,
+    // ce qui donne un résultat plus net qu'une seule grosse réduction).
+    // WebP si le navigateur sait l'encoder, sinon JPEG (anciens Safari).
+    const versBlob = async (c: HTMLCanvasElement) => {
+      const webp = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/webp', 0.82));
+      if (webp?.type === 'image/webp') return webp;
+      return (await new Promise<Blob | null>((r) => c.toBlob(r, 'image/jpeg', 0.85)))!;
+    };
+
+    const preparer = async (fichier: File) => {
+      // ponytail: décode la photo entière en mémoire ; suffit pour des photos de téléphone 12 Mpx,
+      // passer par createImageBitmap(resizeWidth) si des 48 Mpx font planter un vieux téléphone.
+      const bmp = await createImageBitmap(fichier);
+      const fd = new FormData();
+      fd.set('action', 'upload');
+      let source: CanvasImageSource = bmp;
+      let sw = bmp.width, sh = bmp.height;
+      for (const [t, max] of TAILLES) {
+        const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(bmp.width * k);
+        c.height = Math.round(bmp.height * k);
+        const ctx = c.getContext('2d')!;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(source, 0, 0, sw, sh, 0, 0, c.width, c.height);
+        const blob = await versBlob(c);
+        fd.set(t, blob, `${t}.${blob.type === 'image/webp' ? 'webp' : 'jpg'}`);
+        if (t === 'l') { fd.set('w', String(c.width)); fd.set('h', String(c.height)); }
+        source = c; sw = c.width; sh = c.height;
+      }
+      bmp.close();
+      return fd;
+    };
+
+    input.addEventListener('change', async () => {
+      const fichiers = [...(input.files ?? [])];
+      const erreurs: string[] = [];
+      // Une photo à la fois : évite de saturer la mémoire du téléphone.
+      for (const [i, fichier] of fichiers.entries()) {
+        statut.textContent = `Envoi ${i + 1} / ${fichiers.length}…`;
+        try { photos = await envoyer(await preparer(fichier)); afficher(); }
+        catch (err) { erreurs.push(`${fichier.name} : ${(err as Error).message}`); }
+      }
+      input.value = '';
+      statut.textContent = erreurs.length ? `Terminé avec erreurs — ${erreurs.join(' · ')}` : `${fichiers.length} photo(s) ajoutée(s) ✔`;
+    });
+  }
+
+  // ---------- Image QR code pour la dernière photo Leboncoin ----------
+  const qrBtn = document.getElementById('qr-generer');
+  qrBtn?.addEventListener('click', async () => {
+    const url = qrBtn.dataset.url!;
+    await document.fonts.load('italic 700 100px "Barlow Condensed"');
+    const c = document.createElement('canvas');
+    c.width = c.height = 1080;
+    const ctx = c.getContext('2d')!;
+    ctx.fillStyle = '#0d0d0f';
+    ctx.fillRect(0, 0, 1080, 1080);
+    // Bande rouge en diagonale, comme l'en-tête du site
+    ctx.fillStyle = '#e10600';
+    ctx.beginPath(); ctx.moveTo(0, 150); ctx.lineTo(1080, 40); ctx.lineTo(1080, 75); ctx.lineTo(0, 185); ctx.fill();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'italic 700 110px "Barlow Condensed", sans-serif';
+    ctx.fillText('+ DE PHOTOS EN HD', 540, 310);
+
+    const qr = document.createElement('canvas');
+    await QRCode.toCanvas(qr, url, { width: 520, margin: 2, errorCorrectionLevel: 'M' });
+    ctx.drawImage(qr, 280, 360);
+
+    ctx.font = 'italic 700 64px "Barlow Condensed", sans-serif';
+    ctx.fillText(url.replace(/^https?:\/\//, ''), 540, 960, 1000);
+    ctx.fillStyle = '#a3a3ad';
+    ctx.font = '36px system-ui, sans-serif';
+    ctx.fillText('Scannez le QR code ou tapez l’adresse', 540, 1025);
+
+    const dataUrl = c.toDataURL('image/jpeg', 0.92);
+    (document.getElementById('qr-apercu') as HTMLImageElement).src = dataUrl;
+    const dl = document.getElementById('qr-telecharger') as HTMLAnchorElement;
+    dl.href = dataUrl;
+    dl.download = `mauto-${qrBtn.dataset.slug}-qr.jpg`;
+    document.getElementById('qr-resultat')!.hidden = false;
+  });
+</script>
+
+<style>
+  .admin { max-width: 860px; display: grid; gap: 1.1rem; }
+  .retour { color: var(--muted); text-decoration: none; justify-self: start; }
+  .retour:hover { color: var(--text); }
+  .entete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+  .entete h1 { margin: 0; }
+  .info { color: #6fdc8c; margin: 0; }
+  .bloc { display: grid; gap: 1rem; }
+  .bloc h2 { margin: 0; font-size: 1.3rem; }
+  .bloc-titre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+  .aide { color: var(--muted); font-size: .85rem; margin: 0; }
+
+  /* Prix / km / année sur une ligne */
+  .trio { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+
+  /* Pastilles : un tap au lieu d'une liste déroulante */
+  .choix { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .choix legend { padding: 0; margin-bottom: .45rem; font-weight: 600; font-size: .95rem; }
+  .pastilles { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .pastilles label { display: block; font-weight: 500; }
+  .pastilles input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .pastilles span {
+    display: inline-block; padding: .5em 1em; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--surface-2);
+    cursor: pointer; user-select: none;
+    transition: background-color .15s, color .15s, border-color .15s;
+  }
+  .pastilles span:hover { border-color: var(--line-fort); }
+  .pastilles input:checked + span { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
+  .pastilles input:focus-visible + span { outline: 2px solid var(--text); outline-offset: 2px; }
+
+  /* Interrupteur « Vendu » */
+  .interrupteur { display: flex; align-items: center; gap: .75rem; cursor: pointer; font-weight: 600; }
+  .interrupteur input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .piste { position: relative; flex: none; width: 46px; height: 26px; border-radius: 999px; background: var(--line); transition: background-color .2s; }
+  .piste::after {
+    content: ''; position: absolute; top: 3px; left: 3px;
+    width: 20px; height: 20px; border-radius: 50%; background: #fff;
+    transition: transform .2s var(--ease);
+  }
+  .interrupteur input:checked + .piste { background: var(--red); }
+  .interrupteur input:checked + .piste::after { transform: translateX(20px); }
+  .interrupteur input:focus-visible + .piste { outline: 2px solid var(--text); outline-offset: 2px; }
+  .interrupteur small { font-weight: 400; }
+
+  /* Blocs repliables */
+  details > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: .5rem; }
+  details > summary::-webkit-details-marker { display: none; }
+  details > summary::before { content: '›'; font-size: 1.4rem; line-height: 1; color: var(--muted); transition: rotate .2s var(--ease); }
+  details[open] > summary::before { rotate: 90deg; }
+  .plus { border-top: 1px solid var(--line); padding-top: .9rem; }
+  .plus > summary { font-weight: 600; }
+  .contenu-plus { display: grid; gap: 1rem; padding-top: 1rem; }
+  .grille-champs { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); }
+  .partage > summary h2 { display: inline; }
+  .partage:not([open]) { gap: 0; }
+
+  /* Bouton d'enregistrement toujours visible en bas du formulaire */
+  .barre-envoi {
+    position: sticky; bottom: 0; z-index: 2;
+    margin: 0 -1.2rem -1.3rem; padding: .9rem 1.2rem;
+    background: linear-gradient(transparent, var(--surface) 35%);
+    border-radius: 0 0 var(--radius) var(--radius);
+  }
+  .barre-envoi .btn { width: 100%; padding-block: .85em; font-size: 1.05rem; }
+
+  .ligne { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .ligne input { flex: 1 1 260px; }
+  #qr-resultat { display: grid; gap: .75rem; justify-items: start; }
+  #qr-resultat img { width: min(100%, 360px); border-radius: 8px; }
+
+  .ajout { justify-self: start; }
+  .photos { list-style: none; padding: 0; margin: 0; display: grid; gap: .7rem; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  .photos:empty { display: none; }
+  .photos :global(li) { background: var(--surface-2); border: 2px solid transparent; border-radius: 10px; overflow: hidden; }
+  .photos :global(li.principale) { border-color: var(--red); }
+  .photos :global(li.bouge) { animation: repere 1s ease-out; }
+  .photos :global(.cadre) { position: relative; }
+  .photos :global(img) { aspect-ratio: 4 / 3; object-fit: cover; width: 100%; display: block; }
+  .photos :global(.num) {
+    position: absolute; top: .4rem; left: .4rem;
+    padding: .1rem .55rem; border-radius: 999px;
+    background: rgb(20 22 26 / .85); color: #fff; font-size: .85rem; font-weight: 700;
+  }
+  .photos :global(li.principale .num) { background: var(--red); }
+  .photos :global(.suppr) {
+    position: absolute; top: .35rem; right: .35rem;
+    width: 2rem; height: 2rem; border-radius: 50%; border: 0;
+    background: rgb(20 22 26 / .85); color: #fff; font-size: .9rem; cursor: pointer;
+  }
+  .photos :global(.suppr:hover) { background: #b00500; }
+  .photos :global(.fleches) { display: grid; grid-template-columns: 1fr 1fr; }
+  .photos :global(.fleche) {
+    padding: .7rem 0; font-size: 1.2rem; line-height: 1;
+    background: none; border: 0; color: var(--text); cursor: pointer;
+  }
+  .photos :global(.fleche + .fleche) { border-left: 1px solid var(--line); }
+  .photos :global(.fleche:disabled) { opacity: .2; cursor: default; }
+  .photos :global(.fleche:hover:not(:disabled)) { background: var(--line); }
+  @keyframes repere { from { box-shadow: 0 0 0 3px #fff; } to { box-shadow: 0 0 0 3px transparent; } }
+
+  .suppr { justify-self: start; margin-top: .5rem; }
+  .lien-danger { background: none; border: 0; padding: 0; font: inherit; font-size: .9rem; color: #ff8a80; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .lien-danger:hover { color: #ffb3ad; }
+</style>

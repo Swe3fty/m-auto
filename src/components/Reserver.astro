@@ -1,0 +1,280 @@
+---
+// Fenêtre « Réserver » : questions pas à pas, puis demande enregistrée (voir /api/demande et /admin/demandes).
+// S'ouvre depuis tout bouton portant l'attribut data-reserver.
+import Icone from './Icone.astro';
+import { site } from '../site';
+import { prestationsAvecPrix } from '../lib/tarifs';
+const prestations = await prestationsAvecPrix();
+const NB_PAS = 5;
+---
+<dialog id="reserver" class="reserver" aria-labelledby="r-titre">
+  <form method="post" action="/api/demande" novalidate>
+    <div class="r-tete">
+      <div>
+        <p class="r-etape muted">Étape <span data-num>1</span>/{NB_PAS}</p>
+        <h2 id="r-titre">Réserver</h2>
+      </div>
+      <button type="button" class="r-fermer" data-fermer aria-label="Fermer">✕</button>
+    </div>
+    <div class="r-progres" aria-hidden="true"><span></span></div>
+
+    <div class="r-corps">
+      <fieldset class="r-pas">
+        <legend>Que souhaitez-vous ?</legend>
+        <div class="r-choix">
+          {prestations.map((p) => (
+            <label class="r-option">
+              <input type="radio" name="prestation" value={p.titre} required />
+              <span class="r-icone"><Icone nom={p.icone} /></span>
+              <span><strong>{p.titre}</strong><small>{p.prix}</small></span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset class="r-pas" hidden>
+        <legend>Où ?</legend>
+        <div class="r-choix">
+          <label class="r-option">
+            <input type="radio" name="lieu" value="atelier" required />
+            <span class="r-icone"><Icone nom="cle" /></span>
+            <span><strong>À l’atelier</strong><small>{site.adresse}</small></span>
+          </label>
+          <label class="r-option">
+            <input type="radio" name="lieu" value="domicile" />
+            <span class="r-icone"><Icone nom="maison" /></span>
+            <span><strong>À domicile</strong><small>{site.zone}</small></span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="r-pas" hidden>
+        <legend>Quel véhicule ?</legend>
+        <label>Marque, modèle et année
+          <input name="vehicule" required maxlength="120" placeholder="ex. Peugeot 208, 2019" autocomplete="off" />
+        </label>
+      </fieldset>
+
+      <fieldset class="r-pas" hidden>
+        <legend>Quand ?</legend>
+        <label>Date souhaitée <span class="muted">(facultatif)</span>
+          <input type="date" name="date_souhaitee" />
+        </label>
+        <div class="r-puces">
+          <label><input type="radio" name="moment" value="matin" />Matin</label>
+          <label><input type="radio" name="moment" value="apres-midi" />Après-midi</label>
+          <label><input type="radio" name="moment" value="indifferent" checked />Peu importe</label>
+        </div>
+        <p class="muted petit">{site.horaires}. Le créneau vous sera confirmé par téléphone.</p>
+      </fieldset>
+
+      <fieldset class="r-pas" hidden>
+        <legend>Vos coordonnées</legend>
+        <p class="r-recap" data-recap></p>
+        <label>Nom <input name="nom" required maxlength="80" autocomplete="name" /></label>
+        <label>Téléphone <input type="tel" name="telephone" required minlength="9" maxlength="25" autocomplete="tel" /></label>
+        <label>Précisions <span class="muted">(facultatif)</span>
+          <textarea name="precisions" maxlength="1000" rows="3" placeholder="ex. bruit au freinage, poils de chien…"></textarea>
+        </label>
+        <!-- Champ piège : invisible pour un humain, rempli par les robots -->
+        <label class="r-piege" aria-hidden="true">Site web <input name="site_web" tabindex="-1" autocomplete="off" /></label>
+        <p class="muted petit">Vos coordonnées servent uniquement à vous recontacter pour cette demande. <a href="/mentions-legales/">En savoir plus</a></p>
+      </fieldset>
+
+      <div class="r-fin" hidden>
+        <p class="r-coche" aria-hidden="true">✓</p>
+        <h3>Demande envoyée</h3>
+        <p class="muted">{site.nom} vous rappelle très vite pour confirmer le rendez-vous.</p>
+      </div>
+      <p class="r-erreur" role="alert" hidden></p>
+    </div>
+
+    <div class="r-nav">
+      <button type="button" class="btn" data-retour hidden>← Retour</button>
+      <button type="submit" class="btn btn-red" data-suivant>Suivant</button>
+      <button type="button" class="btn" data-fermer data-terminer hidden>Fermer</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  const dlg = document.getElementById('reserver') as HTMLDialogElement;
+  const form = dlg.querySelector('form')!;
+  const pas = [...form.querySelectorAll<HTMLFieldSetElement>('.r-pas')];
+  const q = <T extends HTMLElement>(s: string) => form.querySelector<T>(s)!;
+  const suivant = q<HTMLButtonElement>('[data-suivant]');
+  const retour = q<HTMLButtonElement>('[data-retour]');
+  const terminer = q<HTMLButtonElement>('[data-terminer]');
+  const erreur = q<HTMLParagraphElement>('.r-erreur');
+  const fin = q<HTMLDivElement>('.r-fin');
+  const dernier = pas.length - 1;
+  let i = 0;
+
+  // Pas de date passée (date locale, pas UTC)
+  const auj = new Date();
+  auj.setMinutes(auj.getMinutes() - auj.getTimezoneOffset());
+  q<HTMLInputElement>('[name="date_souhaitee"]').min = auj.toISOString().slice(0, 10);
+
+  function montrer(n: number) {
+    i = n;
+    pas.forEach((p, k) => (p.hidden = k !== n));
+    erreur.hidden = true;
+    q('[data-num]').textContent = String(n + 1);
+    form.style.setProperty('--avance', String((n + 1) / pas.length));
+    retour.hidden = n === 0;
+    suivant.textContent = n === dernier ? 'Envoyer la demande' : 'Suivant';
+    if (n === dernier) q('[data-recap]').textContent = recap();
+    pas[n].querySelector<HTMLElement>('input:not([type="radio"]), input:checked, input')?.focus();
+  }
+
+  function recap() {
+    const d = new FormData(form);
+    const date = String(d.get('date_souhaitee') || '');
+    const moment = { matin: 'le matin', 'apres-midi': 'l’après-midi', indifferent: '' }[String(d.get('moment'))] ?? '';
+    return [
+      d.get('prestation'),
+      d.get('lieu') === 'domicile' ? 'À domicile' : 'À l’atelier',
+      d.get('vehicule'),
+      [date ? date.split('-').reverse().join('/') : 'Date libre', moment].filter(Boolean).join(', '),
+    ].join(' · ');
+  }
+
+  // Valide uniquement les champs de l'étape affichée (le formulaire est en novalidate).
+  const etapeValide = () => [...pas[i].elements].every((el) => (el as HTMLInputElement).reportValidity());
+
+  // `prestation` : titre passé par data-reserver="…" ; présélectionnée, on démarre à l'étape 2.
+  function ouvrir(prestation?: string) {
+    if (!fin.hidden) { // une demande a déjà été envoyée : on repart de zéro
+      form.reset();
+      fin.hidden = true;
+      suivant.hidden = false;
+      terminer.hidden = true;
+      i = 0;
+    }
+    dlg.showModal();
+    const choix = [...form.querySelectorAll<HTMLInputElement>('[name="prestation"]')].find((r) => r.value === prestation);
+    if (choix) { choix.checked = true; i = 1; }
+    montrer(i); // fermée par erreur : on reprend là où on en était
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-reserver]').forEach((b) =>
+    b.addEventListener('click', () => ouvrir(b.dataset.reserver)));
+  dlg.querySelectorAll('[data-fermer]').forEach((b) => b.addEventListener('click', () => dlg.close()));
+  retour.addEventListener('click', () => montrer(i - 1));
+
+  // Choix à la souris ou au doigt : on passe directement à l'étape suivante.
+  // Au clavier (flèches), pas d'avance automatique : Entrée ou « Suivant ».
+  form.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    if (e.detail === 0 || t.matches('input') || !t.closest('.r-choix .r-option')) return;
+    setTimeout(() => i < dernier && etapeValide() && montrer(i + 1), 180);
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!etapeValide()) return;
+    if (i < dernier) return montrer(i + 1);
+
+    suivant.disabled = true;
+    suivant.textContent = 'Envoi…';
+    try {
+      const res = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.erreur);
+      pas[i].hidden = true;
+      fin.hidden = false;
+      retour.hidden = suivant.hidden = true;
+      terminer.hidden = false;
+      terminer.focus();
+    } catch (err) {
+      erreur.textContent = (err as Error).message || 'Envoi impossible. Réessayez, ou appelez-nous directement.';
+      erreur.hidden = false;
+      suivant.textContent = 'Envoyer la demande';
+    } finally {
+      suivant.disabled = false;
+    }
+  });
+</script>
+
+<style>
+  .reserver {
+    width: min(560px, 100% - 2rem); max-height: min(92vh, 780px);
+    padding: 0; border: 1px solid var(--line); border-radius: var(--radius);
+    background: var(--surface); color: var(--text);
+    box-shadow: 0 30px 80px -20px rgb(0 0 0 / .8);
+  }
+  .reserver[open] { display: flex; animation: monte .35s var(--ease) both; }
+  .reserver::backdrop { background: rgb(0 0 0 / .6); backdrop-filter: blur(4px); }
+  :global(html:has(.reserver[open])) { overflow: hidden; } /* la page derrière ne défile pas */
+  @media (max-width: 600px) {
+    .reserver { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; border: 0; border-radius: 0; }
+  }
+
+  form { display: flex; flex-direction: column; width: 100%; min-height: 0; }
+  .r-tete { display: flex; justify-content: space-between; align-items: start; gap: 1rem; padding: 1.2rem 1.4rem .8rem; }
+  .r-tete h2 { margin: 0; }
+  .r-etape { margin: 0; font-size: .85rem; }
+  .r-fermer {
+    background: none; border: 0; color: var(--muted); font-size: 1.2rem; line-height: 1;
+    padding: .5rem .6rem; border-radius: 8px; cursor: pointer;
+  }
+  .r-fermer:hover { color: var(--text); background: var(--surface-2); }
+  .r-progres { height: 3px; background: var(--line); }
+  .r-progres span {
+    display: block; height: 100%; background: var(--text);
+    transform-origin: left; transform: scaleX(var(--avance, .2)); transition: transform .35s var(--ease);
+  }
+
+  .r-corps { padding: 1.2rem 1.4rem; overflow-y: auto; flex: 1; }
+  fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 1rem; }
+  legend { font: 700 1.25rem/1.2 var(--titre); margin-bottom: 1rem; padding: 0; }
+  .petit { font-size: .85rem; margin: 0; }
+  .petit a { color: var(--text); }
+
+  .r-choix { display: grid; gap: .6rem; }
+  .r-option {
+    position: relative; display: flex; align-items: center; gap: .9rem;
+    padding: .8rem 1rem; border-radius: 10px; cursor: pointer;
+    background: var(--surface-2); border: 1px solid var(--line);
+    font-weight: 400; transition: border-color .2s, background-color .2s;
+  }
+  .r-option:hover { border-color: var(--line-fort); }
+  .r-option:has(input:checked) { border-color: var(--text); background: #2a2f36; }
+  .r-option:has(input:focus-visible) { outline: 2px solid var(--text); outline-offset: 2px; }
+  .r-option input, .r-puces input { position: absolute; opacity: 0; pointer-events: none; }
+  .r-option strong { display: block; }
+  .r-option small { color: var(--muted); font-size: .85rem; }
+  .r-icone {
+    display: grid; place-items: center; flex: none;
+    width: 2.5rem; height: 2.5rem; border-radius: 50%;
+    background: var(--surface); border: 1px solid var(--line);
+  }
+  .r-icone :global(svg) { width: 1.2rem; height: 1.2rem; }
+
+  .r-puces { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .r-puces label {
+    position: relative; display: block; cursor: pointer;
+    padding: .45rem .9rem; border-radius: 999px;
+    background: var(--surface-2); border: 1px solid var(--line); font-weight: 600;
+  }
+  .r-puces label:has(input:checked) { border-color: var(--text); background: #2a2f36; }
+  .r-puces label:has(input:focus-visible) { outline: 2px solid var(--text); outline-offset: 2px; }
+
+  .r-recap { margin: 0; padding: .7rem .9rem; border-radius: 10px; background: var(--surface-2); color: var(--muted); font-size: .9rem; }
+  .r-piege { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .r-erreur { margin: 1rem 0 0; padding: .75rem 1rem; border-radius: 10px; background: rgb(225 6 0 / .12); border: 1px solid rgb(225 6 0 / .5); color: #ffb3ad; }
+
+  .r-fin { text-align: center; padding-block: 1.5rem; }
+  .r-fin h3 { margin: .5rem 0 .3rem; }
+  .r-coche {
+    display: grid; place-items: center; margin: 0 auto;
+    width: 3.5rem; height: 3.5rem; border-radius: 50%;
+    background: rgb(111 220 140 / .12); border: 1px solid rgb(111 220 140 / .45); color: #a9efbd; font-size: 1.6rem;
+  }
+
+  .r-nav {
+    display: flex; justify-content: space-between; gap: .6rem;
+    padding: .9rem 1.4rem calc(.9rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--line);
+  }
+  .r-nav [data-suivant], .r-nav [data-terminer] { margin-left: auto; }
+</style>

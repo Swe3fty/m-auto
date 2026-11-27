@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+worker-configuration.d.ts
+
+# Secrets (jamais dans Git)
+.dev.vars*
+.env*
+.claude/settings.local.json
+
+# Images de référence (captures Instagram), non utilisées par le site
+assets/
+
+# Notes de travail locales
+CLAUDE.md

@@ -1,0 +1,225 @@
+---
+import Base from '../../layouts/Base.astro';
+import AdminBar from '../../components/AdminBar.astro';
+import { getDocument, factureDuDevis, numero, total, totalLigne, euros, dateFr, type Ligne } from '../../lib/documents';
+import { prestationsAvecPrix } from '../../lib/tarifs';
+
+const idTxt = Astro.url.searchParams.get('id');
+const doc = idTxt ? await getDocument(Number(idTxt)) : null;
+if (idTxt && !doc) return Astro.redirect('/admin/documents');
+
+const facture = doc?.type === 'devis' ? await factureDuDevis(doc.id) : null;
+const devisOrigine = doc?.type === 'facture' && doc.devis_id ? await getDocument(doc.devis_id) : null;
+const modifiable = !doc || (doc.type === 'devis' && !facture);
+const prestations = await prestationsAvecPrix();
+const ok = Astro.url.searchParams.get('ok');
+
+// Prix en euros pour les champs du formulaire (« 85,5 » plutôt que 8550 centimes).
+const enEuros = (c: number) => (c / 100).toLocaleString('fr-FR', { useGrouping: false, maximumFractionDigits: 2 });
+const lignes: Ligne[] = doc?.lignes.length ? doc.lignes : [{ d: '', q: 1, pu: 0 }];
+const titre = doc ? `${doc.type === 'devis' ? 'Devis' : 'Facture'} ${numero(doc)}` : 'Nouveau devis';
+---
+<Base titre={titre} admin>
+  <AdminBar />
+  <section>
+    <div class="wrap admin">
+      <a class="retour" href="/admin/documents">← Devis et factures</a>
+      <div class="entete">
+        <h1>{titre}</h1>
+        {doc && <a class="btn btn-red" href={`/admin/imprimer?id=${doc.id}`} target="_blank">Voir et imprimer (PDF)</a>}
+      </div>
+
+      {ok === '1' && <p class="info" role="status">Enregistré ✔</p>}
+      {ok === 'facture' && <p class="info" role="status">Facture créée ✔ — elle ne peut plus être modifiée.</p>}
+      {facture && (
+        <p class="note">Ce devis a été facturé : <a href={`/admin/document?id=${facture.id}`}>facture {numero(facture)}</a>. Il ne peut plus être modifié.</p>
+      )}
+      {devisOrigine && <p class="note">Créée à partir du <a href={`/admin/document?id=${devisOrigine.id}`}>devis {numero(devisOrigine)}</a>.</p>}
+      {doc?.type === 'facture' && <p class="note">Une facture émise ne peut plus être modifiée ni supprimée (règle légale). En cas d’erreur, faites un nouveau devis puis une nouvelle facture.</p>}
+
+      <form method="post" action="/api/admin/document" class="carte carte-corps bloc" id="form-doc">
+        {doc && <input type="hidden" name="id" value={doc.id} />}
+        <fieldset disabled={!modifiable}>
+          <h2>Client</h2>
+          <div class="deux">
+            <label>Nom du client<input name="client_nom" required maxlength="120" value={doc?.client_nom} autocomplete="off" /></label>
+            <label>Téléphone<input name="client_tel" type="tel" maxlength="30" value={doc?.client_tel} autocomplete="off" /></label>
+          </div>
+          <label>Adresse <small class="muted">— facultatif</small>
+            <input name="client_adresse" maxlength="300" value={doc?.client_adresse} autocomplete="off" />
+          </label>
+
+          <h2>Véhicule</h2>
+          <div class="trois">
+            <label>Modèle<input name="vehicule" maxlength="120" value={doc?.vehicule} placeholder="Ex. Peugeot 208" /></label>
+            <label>Immatriculation<input name="immatriculation" maxlength="20" value={doc?.immatriculation} placeholder="AB-123-CD" /></label>
+            <label>Kilométrage<input name="km" inputmode="numeric" maxlength="12" value={doc?.km} /></label>
+          </div>
+
+          <h2>Travaux et prix</h2>
+          {modifiable && (
+            <div class="rapide">
+              <span class="muted">Ajouter :</span>
+              {prestations.map((p) => (
+                <button type="button" class="btn petit" data-ajouter={p.titre} data-prix={p.euros ?? ''}>
+                  + {p.titre}{p.euros != null && ` (${p.euros} €)`}
+                </button>
+              ))}
+              <button type="button" class="btn petit" data-ajouter="" data-prix="">+ Ligne libre</button>
+            </div>
+          )}
+
+          <div class="table-lignes" role="table" aria-label="Lignes du document">
+            <div class="entetes" role="row">
+              <span role="columnheader">Désignation</span><span role="columnheader">Qté</span>
+              <span role="columnheader">Prix unitaire (€)</span><span role="columnheader">Total</span><span></span>
+            </div>
+            <div id="lignes">
+              {lignes.map((l) => (
+                <div class="ligne" role="row">
+                  <input name="l_designation" maxlength="200" value={l.d} placeholder="Ex. Plaquettes de frein avant" aria-label="Désignation" />
+                  <input name="l_quantite" inputmode="decimal" value={String(l.q).replace('.', ',')} aria-label="Quantité" />
+                  <input name="l_prix" inputmode="decimal" value={l.pu ? enEuros(l.pu) : ''} placeholder="0" aria-label="Prix unitaire en euros" />
+                  <span class="total-ligne">{euros(totalLigne(l))}</span>
+                  {modifiable && <button type="button" class="suppr-ligne" aria-label="Retirer la ligne">✕</button>}
+                </div>
+              ))}
+            </div>
+          </div>
+          <p class="grand-total">Total : <strong id="total">{euros(total(lignes))}</strong></p>
+
+          <label>Remarques <small class="muted">— facultatif, imprimé sur le document</small>
+            <textarea name="notes" maxlength="2000" rows="3" placeholder="Ex. Pièces d’origine, délai 2 jours">{doc?.notes}</textarea>
+          </label>
+        </fieldset>
+
+        {modifiable && (
+          <div class="barre-envoi">
+            <button class="btn btn-red" type="submit">{doc ? 'Enregistrer le devis' : 'Créer le devis'}</button>
+          </div>
+        )}
+      </form>
+
+      <template id="modele-ligne">
+        <div class="ligne" role="row">
+          <input name="l_designation" maxlength="200" placeholder="Ex. Plaquettes de frein avant" aria-label="Désignation" />
+          <input name="l_quantite" inputmode="decimal" value="1" aria-label="Quantité" />
+          <input name="l_prix" inputmode="decimal" placeholder="0" aria-label="Prix unitaire en euros" />
+          <span class="total-ligne">0,00 €</span>
+          <button type="button" class="suppr-ligne" aria-label="Retirer la ligne">✕</button>
+        </div>
+      </template>
+
+      {doc?.type === 'devis' && !facture && (
+        <div class="actions">
+          <form method="post" action="/api/admin/document"
+                onsubmit="return confirm('Créer la facture ? Elle ne pourra plus être modifiée ensuite.')">
+            <input type="hidden" name="_action" value="facturer" />
+            <input type="hidden" name="id" value={doc.id} />
+            <button class="btn" type="submit">Le client a accepté : créer la facture</button>
+          </form>
+          <form method="post" action="/api/admin/document" onsubmit="return confirm('Supprimer définitivement ce devis ?')">
+            <input type="hidden" name="_action" value="supprimer" />
+            <input type="hidden" name="id" value={doc.id} />
+            <button class="lien-danger" type="submit">Supprimer ce devis</button>
+          </form>
+        </div>
+      )}
+    </div>
+  </section>
+</Base>
+
+<script>
+  const conteneur = document.getElementById('lignes');
+  const modele = document.getElementById('modele-ligne') as HTMLTemplateElement | null;
+  const totalEl = document.getElementById('total');
+
+  const nombre = (s: string) => Number(s.trim().replace(/\s/g, '').replace(',', '.')) || 0;
+  const euros = (c: number) => (c / 100).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
+
+  // Même calcul que le serveur : total de chaque ligne arrondi au centime, puis somme.
+  function recalculer() {
+    let somme = 0;
+    conteneur?.querySelectorAll<HTMLElement>('.ligne').forEach((ligne) => {
+      const [, q, p] = ligne.querySelectorAll('input');
+      const t = Math.round(nombre(q.value) * Math.round(nombre(p.value) * 100));
+      ligne.querySelector('.total-ligne')!.textContent = euros(t);
+      somme += t;
+    });
+    if (totalEl) totalEl.textContent = euros(somme);
+  }
+
+  function ajouter(designation = '', prix = '') {
+    if (!conteneur || !modele) return;
+    // Remplit d'abord une ligne encore vide, sinon en crée une.
+    const vide = [...conteneur.querySelectorAll<HTMLElement>('.ligne')]
+      .find((l) => [...l.querySelectorAll('input')].every((i, n) => n === 1 || !i.value.trim()));
+    const ligne = vide ?? (modele.content.firstElementChild!.cloneNode(true) as HTMLElement);
+    if (!vide) conteneur.append(ligne);
+    const [d, , p] = ligne.querySelectorAll('input');
+    d.value = designation;
+    p.value = prix;
+    (designation ? p : d).focus();
+    recalculer();
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-ajouter]').forEach((b) =>
+    b.addEventListener('click', () => ajouter(b.dataset.ajouter, b.dataset.prix)),
+  );
+  conteneur?.addEventListener('input', recalculer);
+  conteneur?.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('.suppr-ligne');
+    if (!b) return;
+    const lignes = conteneur.querySelectorAll('.ligne');
+    if (lignes.length > 1) b.closest('.ligne')!.remove();
+    else lignes[0].querySelectorAll('input').forEach((i, n) => (i.value = n === 1 ? '1' : ''));
+    recalculer();
+  });
+</script>
+
+<style>
+  .admin { max-width: 960px; display: grid; gap: 1.1rem; }
+  .retour { color: var(--muted); text-decoration: none; justify-self: start; }
+  .retour:hover { color: var(--text); }
+  .entete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+  .entete h1 { margin: 0; }
+  .info { color: #6fdc8c; margin: 0; }
+  .note { margin: 0; padding: .7rem 1rem; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); }
+  .note a { color: var(--text); }
+  .bloc fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 1rem; }
+  .bloc h2 { margin: .4rem 0 0; font-size: 1.15rem; }
+  .bloc h2:first-child { margin-top: 0; }
+  .deux { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .trois { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  .rapide { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+  .petit { padding: .45em .85em; font-size: .9rem; }
+
+  .table-lignes { display: grid; gap: .4rem; }
+  .entetes, .ligne { display: grid; grid-template-columns: minmax(0, 1fr) 4.5rem 8rem 7rem 2.2rem; gap: .5rem; align-items: center; }
+  .entetes { color: var(--muted); font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  #lignes { display: grid; gap: .4rem; }
+  .ligne input:nth-child(2), .ligne input:nth-child(3) { text-align: right; }
+  .total-ligne { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .suppr-ligne { background: none; border: 0; color: var(--muted); font-size: 1rem; cursor: pointer; border-radius: 6px; padding: .4rem; }
+  .suppr-ligne:hover { color: var(--text); background: var(--line); }
+  @media (max-width: 640px) {
+    .entetes { display: none; }
+    .ligne { grid-template-columns: 4rem 1fr auto 2.2rem; padding-bottom: .6rem; border-bottom: 1px solid var(--line); }
+    .ligne input:first-child { grid-column: 1 / -1; }
+  }
+  .grand-total { margin: 0; text-align: right; font-size: 1.2rem; }
+  .grand-total strong { font-size: 1.5rem; }
+
+  .barre-envoi {
+    position: sticky; bottom: 0; z-index: 2;
+    margin: 0 -1.2rem -1.3rem; padding: .9rem 1.2rem;
+    background: linear-gradient(transparent, var(--surface) 35%);
+    border-radius: 0 0 var(--radius) var(--radius);
+  }
+  .barre-envoi .btn { width: 100%; padding-block: .85em; font-size: 1.05rem; }
+  fieldset:disabled input, fieldset:disabled textarea { opacity: .8; }
+
+  .actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+  .actions form { margin: 0; }
+  .lien-danger { background: none; border: 0; padding: 0; font: inherit; font-size: .9rem; color: #ff8a80; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+</style>

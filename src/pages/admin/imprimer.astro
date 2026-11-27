@@ -1,0 +1,151 @@
+---
+// Document imprimable (A4) : devis ou facture, avec le logo. « Enregistrer en PDF » se fait depuis la fenêtre d'impression.
+import '@fontsource/barlow-condensed/700-italic.css';
+import '@fontsource-variable/inter';
+import Logo from '../../components/Logo.astro';
+import { getDocument, numero, total, totalLigne, euros, dateFr, VALIDITE_DEVIS_JOURS } from '../../lib/documents';
+import { site } from '../../site';
+
+const doc = await getDocument(Number(Astro.url.searchParams.get('id')));
+if (!doc) return Astro.redirect('/admin/documents');
+const devisOrigine = doc.type === 'facture' && doc.devis_id ? await getDocument(doc.devis_id) : null;
+const estDevis = doc.type === 'devis';
+const nombreFr = (n: number) => n.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+const nomFichier = `${estDevis ? 'Devis' : 'Facture'} ${numero(doc)} - ${doc.client_nom}`;
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <!-- Le titre devient le nom proposé pour le fichier PDF -->
+    <title>{nomFichier}</title>
+  </head>
+  <body>
+    <div class="outils">
+      <a href={`/admin/document?id=${doc.id}`}>← Retour</a>
+      <button type="button" id="imprimer">Imprimer / Enregistrer en PDF</button>
+      <p>Dans la fenêtre qui s’ouvre, choisissez « Enregistrer au format PDF » comme imprimante.</p>
+    </div>
+
+    <main class="feuille">
+      <header class="tete">
+        <Logo hauteur={64} papier />
+        <div class="titre-doc">
+          <h1>{estDevis ? 'Devis' : 'Facture'}</h1>
+          <p class="num">N° {numero(doc)}</p>
+          <p>Date : {dateFr(doc.cree_le)}</p>
+          {estDevis
+            ? <p>Valable jusqu’au {dateFr(doc.cree_le, VALIDITE_DEVIS_JOURS)}</p>
+            : <p>Date de la prestation : {dateFr(doc.cree_le)}</p>}
+        </div>
+      </header>
+
+      <section class="parties">
+        <div>
+          <h2>Émetteur</h2>
+          <p><strong>{site.nom}</strong><br />
+            {site.responsable} — EI<br />
+            {site.adresse}<br />
+            SIRET : {site.siret}<br />
+            {site.email} · {site.telephone}</p>
+        </div>
+        <div>
+          <h2>Client</h2>
+          <p><strong>{doc.client_nom}</strong>
+            {doc.client_adresse && <><br />{doc.client_adresse}</>}
+            {doc.client_tel && <><br />{doc.client_tel}</>}</p>
+          {(doc.vehicule || doc.immatriculation || doc.km != null) && (
+            <p class="vehicule">
+              Véhicule : {[doc.vehicule, doc.immatriculation, doc.km != null && `${nombreFr(doc.km)} km`].filter(Boolean).join(' · ')}
+            </p>
+          )}
+        </div>
+      </section>
+
+      <table>
+        <thead>
+          <tr><th>Désignation</th><th class="n">Qté</th><th class="n">Prix unitaire</th><th class="n">Total</th></tr>
+        </thead>
+        <tbody>
+          {doc.lignes.map((l) => (
+            <tr><td>{l.d}</td><td class="n">{nombreFr(l.q)}</td><td class="n">{euros(l.pu)}</td><td class="n">{euros(totalLigne(l))}</td></tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr><td colspan="3">Total à payer</td><td class="n">{euros(total(doc.lignes))}</td></tr>
+        </tfoot>
+      </table>
+      <p class="tva">{site.tva}</p>
+
+      {doc.notes && <p class="notes">{doc.notes}</p>}
+
+      {estDevis ? (
+        <section class="accord">
+          <p>Devis gratuit, valable {VALIDITE_DEVIS_JOURS} jours. Travaux réalisés après acceptation du présent devis.</p>
+          <div class="signature">
+            <p><strong>Bon pour accord</strong> — date et signature du client :</p>
+          </div>
+        </section>
+      ) : (
+        <section class="conditions">
+          {devisOrigine && <p>Facture établie d’après le devis n° {numero(devisOrigine)}.</p>}
+          <p>Paiement à réception de la facture. Pas d’escompte pour paiement anticipé.</p>
+          <p>Client professionnel : en cas de retard, pénalités au taux de 3 fois le taux d’intérêt légal et indemnité forfaitaire de 40 € pour frais de recouvrement.</p>
+        </section>
+      )}
+
+      <footer class="pied">
+        {site.nom} — {site.responsable}, entrepreneur individuel — SIRET {site.siret}<br />
+        Médiateur de la consommation : {site.mediateur.nom}, {site.mediateur.adresse} — {site.mediateur.site}
+      </footer>
+    </main>
+
+    <script>
+      document.getElementById('imprimer')!.addEventListener('click', () => window.print());
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  @page { size: A4; margin: 14mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e9eaed; color: #14161a; font: 14px/1.5 'Inter Variable', system-ui, sans-serif; }
+  .outils { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; max-width: 210mm; margin: 1rem auto; padding: 0 1rem; }
+  .outils a { color: #14161a; }
+  .outils button { font: inherit; font-weight: 700; padding: .7em 1.3em; border: 0; border-radius: 10px; background: #e10600; color: #fff; cursor: pointer; }
+  .outils p { margin: 0; color: #555; font-size: .9rem; flex-basis: 100%; }
+  .feuille { width: min(210mm, 100%); min-height: 297mm; margin: 0 auto 2rem; padding: 14mm; background: #fff; box-shadow: 0 4px 30px rgb(0 0 0 / .12); display: flex; flex-direction: column; }
+  .tete { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; padding-bottom: 6mm; border-bottom: 2px solid #14161a; }
+  .titre-doc { text-align: right; }
+  .titre-doc h1 { margin: 0; font: italic 700 2.4rem/1 'Barlow Condensed', 'Arial Narrow', sans-serif; text-transform: uppercase; letter-spacing: .04em; }
+  .titre-doc p { margin: .1rem 0 0; }
+  .titre-doc .num { font-weight: 700; font-size: 1.05rem; }
+  .parties { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; margin: 7mm 0; }
+  .parties h2 { margin: 0 0 .3rem; font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: #6b7079; }
+  .parties p { margin: 0; }
+  .vehicule { margin-top: .5rem !important; padding: .4rem .6rem; background: #f2f3f5; border-radius: 6px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: #6b7079; border-bottom: 1px solid #c9ccd1; padding: .5rem .4rem; }
+  td { padding: .55rem .4rem; border-bottom: 1px solid #e3e5e8; vertical-align: top; }
+  .n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  tfoot td { border: 0; border-top: 2px solid #14161a; font-weight: 700; font-size: 1.15rem; padding-top: .7rem; }
+  .tva { margin: .4rem 0 0; text-align: right; font-size: .85rem; color: #555; }
+  .notes { margin: 6mm 0 0; padding: .6rem .8rem; border-left: 3px solid #c9ccd1; white-space: pre-line; }
+  .accord, .conditions { margin-top: 8mm; font-size: .9rem; }
+  .accord p, .conditions p { margin: 0 0 .3rem; }
+  .signature { margin-top: 4mm; height: 32mm; border: 1px dashed #9a9ea6; border-radius: 6px; padding: .5rem .7rem; }
+  .pied { margin-top: auto; padding-top: 8mm; font-size: .72rem; color: #6b7079; text-align: center; }
+  @media print {
+    body { background: #fff; }
+    .outils { display: none; }
+    .feuille { width: auto; min-height: calc(297mm - 28mm); margin: 0; padding: 0; box-shadow: none; }
+  }
+  @media (max-width: 600px) {
+    .feuille { padding: 6mm; min-height: 0; }
+    .parties { grid-template-columns: 1fr; }
+    .tete { flex-direction: column; }
+    .titre-doc { text-align: left; }
+  }
+</style>

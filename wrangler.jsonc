@@ -1,0 +1,20 @@
+
+{
+  "name": "m-auto",
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_date": "2026-11-20",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [
+    { "binding": "DB", "database_name": "m-auto", "database_id": "69fa886a-aa1c-4747-a65c-18b693fa48e8", "migrations_dir": "migrations" }
+  ],
+  // Photos dans Workers KV (gratuit sans carte bancaire : 1 Go, 100 000 lectures et 1 000 écritures par jour).
+  // ponytail: passer à R2 si le stock de photos approche 1 Go.
+  "kv_namespaces": [
+    { "binding": "PHOTOS", "id": "c21c2a0cbe734055b075cef35dc0ce33" }
+  ]
+  // Secrets (jamais dans ce fichier) — en ligne : npx wrangler secret put <NOM>
+  // En local : fichier .dev.vars (ignoré par Git).
+  //   ADMIN_EMAIL          e-mail de l'administratrice
+  //   ADMIN_PASSWORD_HASH  sortie de : node scripts/hash-mdp.mjs
+  //   SESSION_SECRET       chaîne aléatoire (aussi fournie par le script)
+}

@@ -1,0 +1,73 @@
+// ⚠️ COORDONNÉES FICTIVES — à remplacer par les vraies informations de M&Auto avant la mise en ligne.
+export const site = {
+  nom: 'M&Auto',
+  accroche: 'Véhicules d’occasion et services auto dans le Finistère', // FICTIF (déduit de « mauto_29 »)
+  telephone: '06 00 00 00 00', // FICTIF — affiché uniquement dans les mentions légales (obligation légale)
+  instagram: 'mauto_29',
+  tiktok: 'mauto348',
+  adresse: '29830 Plouguin', // rue à compléter
+  zone: 'Déplacement possible jusqu’à 10 km autour de l’atelier', // même valeur que `zone.rayonKm`
+  horaires: 'Du lundi au samedi, 9 h – 19 h', // FICTIF
+  // Mentions légales (micro-entreprise)
+  responsable: 'Prénom Nom', // FICTIF
+  siret: '000 000 000 00000', // FICTIF
+  email: 'contact@exemple.fr', // FICTIF
+  tva: 'TVA non applicable, art. 293 B du CGI', // FICTIF — à confirmer (franchise en base) ; sinon numéro de TVA intracommunautaire
+  // Médiateur de la consommation : obligatoire dès qu'on vend à des particuliers (C. conso. L612-1).
+  // Celui de Mobilians n'est ouvert qu'aux adhérents ; sinon souscrire auprès d'un médiateur référencé par la CECMC.
+  mediateur: {
+    nom: 'Nom du médiateur', // FICTIF
+    adresse: 'Adresse du médiateur', // FICTIF
+    site: 'https://www.exemple-mediateur.fr', // FICTIF
+  },
+};
+
+// Photos FICTIVES (Unsplash, licence libre) : remplacer les fichiers de public/prestations/ par les vraies, même nom.
+export const prestations = [
+  {
+    id: 'nettoyage',
+    titre: 'Nettoyage intérieur & extérieur',
+    texte: 'Aspiration, shampoing des sièges et tapis, plastiques, vitres, lavage carrosserie et jantes.',
+    prixDefaut: 49 as number | null, // FICTIF — modifiable dans l'admin (page Tarifs)
+    icone: 'goutte' as const,
+    photo: '/prestations/nettoyage.webp',
+  },
+  {
+    id: 'mecanique',
+    titre: 'Entretien & réparations mécaniques',
+    texte: 'Vidange, freins, distribution, diagnostic : entretien courant et réparations.',
+    prixDefaut: 39, // FICTIF
+    icone: 'engrenage' as const,
+    photo: '/prestations/mecanique.webp',
+  },
+  {
+    id: 'carplay',
+    titre: 'Installation CarPlay',
+    texte: 'Pose et customisation d’écrans CarPlay / Android Auto sur votre véhicule.',
+    prixDefaut: 99, // FICTIF
+    icone: 'ecran' as const,
+    photo: '/prestations/carplay.webp',
+  },
+];
+
+// Texte du prix affiché sur le site (aussi utilisé pour l'aperçu en direct dans l'admin).
+export const libellePrix = (euros: number | null) =>
+  euros == null ? 'Sur devis' : `À partir de ${euros.toLocaleString('fr-FR')} €`;
+
+// Comparateur avant/après de l'accueil : chemins de 2 photos dans public/ (même cadrage, format 4:3).
+// null = emplacements « photo à venir ». À FOURNIR par M&Auto.
+export const avantApres = null as { avant: string; apres: string; legende: string } | null;
+
+// Carte OpenStreetMap « zone d'intervention » de l'accueil : point de l'atelier + cercle du rayon de déplacement.
+// Position = bourg de Plouguin ; à affiner avec l'adresse exacte (clic droit sur openstreetmap.org → « Afficher l'adresse »).
+export const zone = {
+  lat: 48.525,
+  lon: -4.602,
+  rayonKm: 10, // même valeur que `site.zone`
+};
+
+export const liens = {
+  instagramDM: `https://ig.me/m/${site.instagram}`,
+  instagram: `https://www.instagram.com/${site.instagram}/`,
+  tiktok: `https://www.tiktok.com/@${site.tiktok}`,
+};
