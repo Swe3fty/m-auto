@@ -3,21 +3,25 @@ import { type Vehicule, urlPhoto, srcset, formatPrix, kmAffiche, miseEnCirculati
 const { v } = Astro.props as { v: Vehicule };
 const cover = v.photos[0];
 ---
-<a class:list={['carte', 'vcarte', 'reveal', { vendu: v.vendu }]} href={`/v/${v.slug}`}>
+<!-- Carte cliquable par lien étiré (titre) : un <a> ne peut pas en contenir un autre (bouton Leboncoin) -->
+<article class:list={['carte', 'vcarte', 'reveal', { vendu: v.vendu }]}>
   <div class="media charge">
     {cover
       ? <img src={urlPhoto(v.id, cover, 'm')} srcset={srcset(v.id, cover)}
-             sizes="(max-width: 700px) 100vw, 400px" alt={v.titre} loading="lazy" decoding="async"
+             sizes="(max-width: 650px) 40vw, 400px" alt={v.titre} loading="lazy" decoding="async"
              style={`view-transition-name: photo-${v.id}`} />
       : <div class="sans-photo">Photos à venir</div>}
     {v.vendu ? <span class="badge-vendu">Vendu</span> : null}
   </div>
   <div class="carte-corps">
-    <h3>{v.titre}</h3>
-    <div class="muted infos-carte">{miseEnCirculation(v)} · {kmAffiche(v)} ·{v.carburant} · {v.boite}</div>
+    <h3><a class="vlien" href={`/v/${v.slug}`}>{v.titre}</a></h3>
+    <div class="muted infos-carte">{miseEnCirculation(v)} · {kmAffiche(v)} · {v.carburant} · {v.boite}</div>
     <div class="pied-carte">
       <span class="prix">{formatPrix(v.prix)}</span>
       <span class="voir">{v.photos.length} photos →</span>
     </div>
+    {v.lien_leboncoin && !v.vendu && (
+      <a class="btn lbc" href={v.lien_leboncoin} target="_blank" rel="noopener">Voir l’annonce Leboncoin ↗</a>
+    )}
   </div>
-</a>
+</article>

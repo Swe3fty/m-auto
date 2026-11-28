@@ -2,9 +2,10 @@
 import Base from '../../layouts/Base.astro';
 import AdminBar from '../../components/AdminBar.astro';
 import Icone from '../../components/Icone.astro';
-import { prestationsAvecPrix } from '../../lib/tarifs';
+import { prestationsAvecPrix, centimesParKm } from '../../lib/tarifs';
+import { libelleDeplacement } from '../../site';
 
-const liste = await prestationsAvecPrix();
+const [liste, prixKm] = await Promise.all([prestationsAvecPrix(), centimesParKm()]);
 const ok = Astro.url.searchParams.has('ok');
 ---
 <Base titre="Tarifs" admin>
@@ -12,7 +13,7 @@ const ok = Astro.url.searchParams.has('ok');
   <section>
     <div class="wrap admin">
       <h1>Tarifs des prestations</h1>
-      <p class="muted intro">Indiquez le prix « à partir de » de chaque prestation. Laissez la case vide pour afficher « Sur devis ».</p>
+      <p class="muted intro">Indiquez le prix « à partir de » de chaque prestation. Laissez la case vide pour afficher « Sur devis ». Déplacement : 0 = offert.</p>
       {ok && <p class="info" role="status">Tarifs enregistrés ✔ — ils sont déjà visibles sur le site.</p>}
 
       <form method="post" action="/api/admin/tarifs" class="carte carte-corps bloc">
@@ -34,6 +35,21 @@ const ok = Astro.url.searchParams.has('ok');
             </label>
           </div>
         ))}
+        <div class="tarif">
+          <span class="icone" aria-hidden="true"><Icone nom="maison" /></span>
+          <div class="nom">
+            <strong>Déplacement à domicile</strong>
+            <span class="apercu">Sur le site : <b data-apercu-km>{libelleDeplacement(prixKm)}</b></span>
+          </div>
+          <label class="champ">
+            <span class="sr">Prix du déplacement en euros par kilomètre</span>
+            <span class="euros">
+              <input name="prix_km" type="number" inputmode="decimal" min="0" max="10" step="0.01" required
+                     value={(prixKm / 100).toFixed(2)} data-km />
+              <span class="suffixe">€ / km</span>
+            </span>
+          </label>
+        </div>
         <button class="btn btn-red envoyer" type="submit">Enregistrer les tarifs</button>
       </form>
     </div>
@@ -41,7 +57,7 @@ const ok = Astro.url.searchParams.has('ok');
 </Base>
 
 <script>
-  import { libellePrix } from '../../site';
+  import { libellePrix, libelleDeplacement } from '../../site';
 
   // Aperçu en direct : montre exactement le texte qui apparaîtra sur le site.
   document.querySelectorAll<HTMLInputElement>('input[data-pour]').forEach((champ) => {
@@ -50,6 +66,11 @@ const ok = Astro.url.searchParams.has('ok');
       const n = Number(champ.value);
       apercu.textContent = champ.value.trim() === '' ? libellePrix(null) : Number.isInteger(n) && n >= 0 ? libellePrix(n) : '…';
     });
+  });
+  const km = document.querySelector<HTMLInputElement>('input[data-km]')!;
+  km.addEventListener('input', () => {
+    const n = Number(km.value);
+    document.querySelector('[data-apercu-km]')!.textContent = km.value !== '' && n >= 0 && n <= 10 ? libelleDeplacement(Math.round(n * 100)) : '…';
   });
 </script>
 

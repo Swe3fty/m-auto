@@ -113,7 +113,14 @@ const NB_PAS = 5;
   // Pas de date passée (date locale, pas UTC)
   const auj = new Date();
   auj.setMinutes(auj.getMinutes() - auj.getTimezoneOffset());
-  q<HTMLInputElement>('[name="date_souhaitee"]').min = auj.toISOString().slice(0, 10);
+  const champDate = q<HTMLInputElement>('[name="date_souhaitee"]');
+  champDate.min = auj.toISOString().slice(0, 10);
+
+  // Ouvert le week-end seulement (voir site.horaires) : refuse un jour de semaine
+  champDate.addEventListener('input', () => {
+    const jour = champDate.valueAsDate?.getUTCDay(); // valueAsDate = minuit UTC du jour choisi
+    champDate.setCustomValidity(jour === undefined || jour === 0 || jour === 6 ? '' : 'Ouvert le samedi et le dimanche uniquement.');
+  });
 
   function montrer(n: number) {
     i = n;

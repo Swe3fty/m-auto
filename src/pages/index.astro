@@ -3,11 +3,11 @@ import Base from '../layouts/Base.astro';
 import ContactBar from '../components/ContactBar.astro';
 import Icone from '../components/Icone.astro';
 import { listVehicules, statsStock, urlPhoto, srcset, formatPrix } from '../lib/vehicules';
-import { site, avantApres, zone } from '../site';
-import { prestationsAvecPrix } from '../lib/tarifs';
+import { site, avantApres, zone, formatCentimes, libelleDeplacement } from '../site';
+import { prestationsAvecPrix, centimesParKm } from '../lib/tarifs';
 
-const [enVente, stock, prestations] = await Promise.all([
-  listVehicules({ limit: 5, dispoSeulement: true }), statsStock(), prestationsAvecPrix(),
+const [enVente, stock, prestations, prixKm] = await Promise.all([
+  listVehicules({ limit: 5, dispoSeulement: true }), statsStock(), prestationsAvecPrix(), centimesParKm(),
 ]);
 // Photo du panneau « Acheter » : la photo principale du dernier véhicule en vente.
 const vedette = enVente.find((v) => v.photos.length);
@@ -73,7 +73,7 @@ const engrenage = `M${dents.join('L')}Z`;
         )}
         <div class="voie-contenu">
           <span class="voie-num">01 · Acheter</span>
-          <h2><a class="voie-lien" href="/vehicules/">J’achète<br />une voiture</a></h2>
+          <h2><a class="voie-lien" href="/vehicules/">J’achète <br />une voiture</a></h2>
           <p>
             {stock.n
               ? `${stock.n} véhicule${stock.n > 1 ? 's' : ''} en vente · dès ${formatPrix(stock.min!)}`
@@ -95,7 +95,7 @@ const engrenage = `M${dents.join('L')}Z`;
         </svg>
         <div class="voie-contenu">
           <span class="voie-num">02 · Entretenir</span>
-          <h2><a class="voie-lien" href="/prestations/">J’entretiens<br />ma voiture</a></h2>
+          <h2><a class="voie-lien" href="/prestations/">J’entretiens <br />ma voiture</a></h2>
           <ul class="voie-services">
             {prestations.map((p) => <li><Icone nom={p.icone} />{p.titre}</li>)}
           </ul>
@@ -109,7 +109,7 @@ const engrenage = `M${dents.join('L')}Z`;
   <section>
     <div class="wrap avap">
       <div class="avap-texte reveal">
-        <h2 class="titre-section">Le résultat parle</h2>
+        <h2 class="titre-section">Les résultats parlent</h2>
         <p class="muted">{avantApres?.legende ?? nettoyage.texte}</p>
         <p class="prix">{nettoyage.prix}</p>
         <button type="button" class="btn btn-red" data-reserver={nettoyage.titre}>Réserver un nettoyage</button>
@@ -133,13 +133,21 @@ const engrenage = `M${dents.join('L')}Z`;
   <section>
     <div class="wrap zone">
       <div class="reveal">
-        <h2 class="titre-section">On vient à vous</h2>
-        <p class="muted">Pas le temps de passer à l’atelier ? Choisissez « à domicile » en réservant.</p>
+        <h2 class="titre-section">Pas le temps de passer au garage&nbsp;?</h2>
+        <p class="accroche-zone">On passe chez vous. Choisissez « à domicile » en réservant.</p>
         <ul class="zone-infos">
           <li><Icone nom="cle" /><span><strong>Atelier</strong>{site.adresse}</span></li>
           <li><Icone nom="maison" /><span><strong>À domicile</strong>{site.zone}</span></li>
           <li><Icone nom="calendrier" /><span><strong>Horaires</strong>{site.horaires}</span></li>
         </ul>
+        <div class="tarif-km">
+          <p><strong>Déplacement : {libelleDeplacement(prixKm)}</strong>{prixKm > 0 && <span class="muted"> · aller simple depuis l’atelier</span>}</p>
+          {prixKm > 0 && (
+            <ul>
+              {[2, 5, zone.rayonKm].map((km) => <li><span>{km} km</span><b>{formatCentimes(km * prixKm)}</b></li>)}
+            </ul>
+          )}
+        </div>
         <!-- Ouvre l'appli GPS du téléphone (Google Maps sur ordinateur) ; rien n'est chargé chez Google avant le clic -->
         <a class="btn btn-clair zone-itineraire" href={`https://www.google.com/maps/dir/?api=1&destination=${zone.lat},${zone.lon}`}
            target="_blank" rel="noopener"><Icone nom="itineraire" />Itinéraire vers l’atelier</a>
@@ -149,7 +157,7 @@ const engrenage = `M${dents.join('L')}Z`;
              aria-label={`Carte de la zone d’intervention : ${zone.rayonKm} km autour de l’atelier de Plouguin`}></div>
         <figcaption class="muted">
           <span class="aide-souris">Glissez pour vous déplacer · pincez le pavé tactile ou Ctrl + molette pour zoomer</span>
-          <span class="aide-doigt">Deux doigts pour déplacer et zoomer la carte</span>
+          <span class="aide-doigt">Deux doigts pour déplacer la carte et zoomer</span>
         </figcaption>
       </figure>
     </div>
@@ -230,7 +238,7 @@ const engrenage = `M${dents.join('L')}Z`;
   .voie {
     position: relative; isolation: isolate; overflow: hidden;
     display: flex; align-items: end;
-    min-height: clamp(340px, 60vh, 560px);
+    min-height: clamp(280px, 42vh, 400px);
     border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface);
     transition: border-color .3s;
   }
@@ -301,9 +309,23 @@ const engrenage = `M${dents.join('L')}Z`;
   .voie-services { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; color: #c9cdd4; }
   .voie-services li { display: flex; align-items: center; gap: .6rem; }
   .voie-services :global(svg) { width: 1.1rem; height: 1.1rem; flex: none; color: var(--muted); }
+  /* Une colonne (téléphone, fenêtre réduite) : cartes horizontales, photo à gauche, comme les cartes véhicules.
+     Placé APRÈS toutes les règles .voie : même spécificité, donc c'est l'ordre qui décide. */
+  @media (max-width: 800px) {
+    .voie { min-height: 0; align-items: stretch; }
+    .voie:has(.voie-img) { padding-left: 32%; }
+    .voie-img { inset: 0 auto 0 0; width: 32%; }
+    /* plus de texte sur la photo ; liste détaillée sur /prestations ; « 01 · Acheter » redondant avec le titre */
+    .voie::before, .voie-engrenage, .voie-services, .voie-num { display: none; }
+    .voie-contenu { padding: .7rem .85rem; gap: .35rem; }
+    .voie h2 { font-size: 1.1rem; }
+    .voie h2 br { display: none; } /* titre sur une ligne */
+    .voie p { font-size: .85rem; line-height: 1.35; }
+    .voie .btn { padding: .4em .8em; font-size: .85rem; }
+  }
 
   /* ---------- Avant / après ---------- */
-  .avap { display: grid; gap: 2rem; align-items: center; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .avap { display: grid; gap: 2rem; align-items: center; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   @media (max-width: 800px) { .avap { grid-template-columns: 1fr; } }
   .avap-texte { display: grid; gap: .8rem; justify-items: start; }
   .avap-texte p, .avap-texte h2 { margin: 0; }
@@ -349,6 +371,14 @@ const engrenage = `M${dents.join('L')}Z`;
   .zone-infos li { display: flex; gap: .8rem; align-items: start; }
   .zone-infos :global(svg) { width: 1.2rem; height: 1.2rem; flex: none; margin-top: .2rem; color: var(--muted); }
   .zone-infos strong { display: block; }
+  .accroche-zone { margin: 0; font-size: 1.15rem; font-weight: 600; }
+  /* Tarif du déplacement : ligne de prix + exemples en colonnes alignées */
+  .tarif-km { margin-top: 1.25rem; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .tarif-km p { margin: 0; }
+  .tarif-km ul { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+  .tarif-km li { display: grid; gap: .1rem; padding: .5rem .6rem; border-radius: 8px; background: var(--surface-2); text-align: center; }
+  .tarif-km li span { color: var(--muted); font-size: .85rem; }
+  .tarif-km li b { font-family: var(--titre); font-size: 1.1rem; }
   /* Leaflet crée ses éléments en JS : d'où les :global(). isolation = ses z-index (jusqu'à 1000) restent sous l'en-tête. */
   .carte-osm {
     width: 100%; max-width: 560px; aspect-ratio: 1; justify-self: center; isolation: isolate;
@@ -374,4 +404,18 @@ const engrenage = `M${dents.join('L')}Z`;
     font-weight: 700; font-size: .85rem; box-shadow: 0 6px 16px -6px rgb(0 0 0 / .8);
   }
   .carte-osm :global(.bulle-carte::before) { border-top-color: var(--line-fort); }
+
+  /* Téléphone, fenêtre réduite : titre, espaces, comparateur et carte plus compacts */
+  @media (max-width: 800px) {
+    section { padding-block: 2rem; }
+    .accueil { padding-block: 1.25rem 1.5rem; }
+    .accueil h1 { font-size: 1.6rem; margin-bottom: .9rem; }
+    .avap, .zone { gap: 1.25rem; }
+    /* Bandeau 16:10 plafonné (photos 4:3 légèrement recadrées en haut et en bas) */
+    .comparateur { width: 100%; max-width: 400px; aspect-ratio: 16 / 10; }
+    .carte-bloc { max-width: 420px; }
+    .carte-osm { aspect-ratio: 16 / 10; }
+    .zone-itineraire { margin-top: 1rem; }
+    .appel { padding: 1.25rem; }
+  }
 </style>

@@ -42,7 +42,7 @@ function versWhatsApp(telephone: string): string | null {
       <ul class="liste">
         {demandes.map((d) => {
           const wa = versWhatsApp(d.telephone);
-          const message = `Bonjour ${d.nom}, c’est ${site.nom} suite à votre demande (${d.prestation}).`;
+          const message = `Bonjour ${d.nom}, c’est ${site.nom}, à la suite de votre demande (${d.prestation}).`;
           return (
             <li class:list={['carte', 'demande', { traitee: d.traitee }]}>
               <div class="haut">

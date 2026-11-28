@@ -59,4 +59,17 @@ const Tag = complet ? 'article' : 'a';
   .prix:hover, .presta:hover .prix { background-color: #444a54; border-color: #6b7380; }
   .prix:active { transform: none; }
   p { color: var(--muted); }
+
+  /* Une seule colonne (téléphone, fenêtre réduite) : carte horizontale, photo à gauche.
+     579px = en dessous, la grille-4 (colonnes de 280px min, écart 20px) ne tient plus 2 colonnes. */
+  @container (max-width: 579px) {
+    .presta:has(.media) { flex-direction: row; }
+    .media { flex: 0 0 34%; aspect-ratio: auto; position: relative; }
+    .media img { position: absolute; inset: 0; }
+    .media + .carte-corps { padding: .8rem .9rem; }
+    .media + .carte-corps .icone, .media + .carte-corps .num { display: none; } /* la photo suffit à identifier */
+    .media + .carte-corps h3 { padding-right: 0; font-size: 1.05rem; margin-bottom: .3em; }
+    .media + .carte-corps p { font-size: .88rem; line-height: 1.45; margin: 0 0 .7rem; }
+    .media + .carte-corps .prix { font-size: .95rem; }
+  }
 </style>

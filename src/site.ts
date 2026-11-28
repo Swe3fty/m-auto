@@ -7,7 +7,7 @@ export const site = {
   tiktok: 'mauto348',
   adresse: '29830 Plouguin', // rue à compléter
   zone: 'Déplacement possible jusqu’à 10 km autour de l’atelier', // même valeur que `zone.rayonKm`
-  horaires: 'Du lundi au samedi, 9 h – 19 h', // FICTIF
+  horaires: 'Le samedi et le dimanche, 9 h – 19 h', // heures FICTIVES ; jours aussi vérifiés dans Reserver.astro (date souhaitée)
   // Mentions légales (micro-entreprise)
   responsable: 'Prénom Nom', // FICTIF
   siret: '000 000 000 00000', // FICTIF
@@ -22,7 +22,8 @@ export const site = {
   },
 };
 
-// Photos FICTIVES (Unsplash, licence libre) : remplacer les fichiers de public/prestations/ par les vraies, même nom.
+// Photos FICTIVES (Wikimedia Commons, 1200x900) : remplacer les fichiers de public/prestations/ par les vraies, même nom,
+// puis retirer les crédits correspondants dans mentions-legales.astro.
 export const prestations = [
   {
     id: 'nettoyage',
@@ -48,11 +49,32 @@ export const prestations = [
     icone: 'ecran' as const,
     photo: '/prestations/carplay.webp',
   },
+  {
+    id: 'ciel-etoile',
+    titre: 'Ciel étoilé',
+    texte: 'Pose de fibres optiques dans le ciel de toit : un ciel étoilé lumineux dans votre habitacle.',
+    prixDefaut: null, // FICTIF — sur devis selon le véhicule
+    icone: 'etoile' as const,
+    photo: '/prestations/ciel-etoile.webp',
+  },
 ];
 
 // Texte du prix affiché sur le site (aussi utilisé pour l'aperçu en direct dans l'admin).
 export const libellePrix = (euros: number | null) =>
   euros == null ? 'Sur devis' : `À partir de ${euros.toLocaleString('fr-FR')} €`;
+
+// Déplacement à domicile : prix par km, aller simple depuis l'atelier, en CENTIMES (entiers : pas d'arrondi flottant).
+// Enregistré dans la table `tarifs` sous l'id 'deplacement' ; modifiable dans l'admin (page Tarifs).
+export const deplacement = { id: 'deplacement', centimesParKmDefaut: 50 }; // FICTIF
+
+// 50 → « 0,50 € », 500 → « 5 € » (pas de « ,00 » sur un prix rond).
+export const formatCentimes = (c: number) =>
+  `${(c / 100).toLocaleString('fr-FR', { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 })} €`;
+
+// Texte du tarif de déplacement affiché sur le site (et en aperçu dans l'admin).
+export const libelleDeplacement = (centimesParKm: number) => {
+  // TODO(human)
+};
 
 // Comparateur avant/après de l'accueil : chemins de 2 photos dans public/ (même cadrage, format 4:3).
 // null = emplacements « photo à venir ». À FOURNIR par M&Auto.

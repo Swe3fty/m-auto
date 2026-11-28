@@ -1,5 +1,11 @@
 import { env } from 'cloudflare:workers';
-import { prestations, libellePrix } from '../site';
+import { prestations, libellePrix, deplacement } from '../site';
+
+/** Prix du déplacement à domicile, en centimes par km (admin, sinon valeur par défaut de site.ts). */
+export async function centimesParKm() {
+  const r = await env.DB.prepare('SELECT prix FROM tarifs WHERE id = ?').bind(deplacement.id).first<{ prix: number | null }>();
+  return r?.prix ?? deplacement.centimesParKmDefaut;
+}
 
 /**
  * Prestations avec leur prix actuel : celui enregistré depuis l'admin (table `tarifs`),

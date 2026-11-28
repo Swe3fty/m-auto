@@ -2,16 +2,26 @@
 import Base from '../layouts/Base.astro';
 import ContactBar from '../components/ContactBar.astro';
 import PrestaCard from '../components/PrestaCard.astro';
-import { site } from '../site';
+import Icone from '../components/Icone.astro';
+import { site, liens } from '../site';
 import { prestationsAvecPrix } from '../lib/tarifs';
 
 const prestations = await prestationsAvecPrix(); // prix modifiables dans l'admin : page rendue à chaque visite
 ---
-<Base titre="Prestations" description="Nettoyage, mécanique, CarPlay : les services M&Auto, à l’atelier ou à domicile.">
+<Base titre="Prestations" description="Nettoyage, mécanique, CarPlay, ciel étoilé : les services M&Auto, à l’atelier ou à domicile.">
   <section>
     <div class="wrap">
       <h1 class="titre-section entree">Nos prestations</h1>
       <p class="muted intro entree" style="--d: 1">À l’atelier ({site.adresse}) ou chez vous. {site.zone}.</p>
+      <!-- Instagram = vitrine des réalisations : annoncé avant les cartes, pour être vu même sans défiler -->
+      <a class="insta carte entree" style="--d: 2" href={liens.instagram} target="_blank" rel="noopener">
+        <span class="insta-icone" aria-hidden="true"><Icone nom="instagram" /></span>
+        <span>
+          <strong>Nos réalisations sont sur Instagram</strong>
+          <span class="muted">Photos et vidéos de chaque prestation : rendez-vous sur @{site.instagram}.</span>
+        </span>
+        <span class="btn btn-clair" aria-hidden="true">Voir le compte <Icone nom="fleche" /></span>
+      </a>
       <div class="grille grille-4">
         {prestations.map((p, i) => <PrestaCard p={p} i={i} complet />)}
       </div>
@@ -21,7 +31,10 @@ const prestations = await prestationsAvecPrix(); // prix modifiables dans l'admi
   <section>
     <div class="wrap">
       <div class="appel carte reveal">
-        <h2>Demander un devis</h2>
+        <div>
+          <h2>Demander un devis</h2>
+          <p class="muted">Le plus rapide : un message sur Instagram, avec une photo du véhicule.</p>
+        </div>
         <ContactBar />
       </div>
     </div>
@@ -29,5 +42,18 @@ const prestations = await prestationsAvecPrix(); // prix modifiables dans l'admi
 </Base>
 
 <style>
-  .intro { max-width: 60ch; margin-bottom: 2rem; }
+  .intro { max-width: 60ch; margin-bottom: 1.5rem; }
+  .insta {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.25rem;
+    padding: 1.1rem 1.4rem; margin-bottom: 2rem; text-decoration: none;
+    transition: border-color .3s;
+  }
+  .insta:hover { border-color: var(--line-fort); }
+  .insta > span:nth-child(2) { flex: 1 1 260px; display: grid; gap: .2rem; }
+  .insta-icone {
+    display: grid; place-items: center; flex: none;
+    width: 3rem; height: 3rem; border-radius: 50%;
+    background: var(--surface-2); border: 1px solid var(--line);
+  }
+  .insta-icone :global(svg) { width: 1.4rem; height: 1.4rem; }
 </style>

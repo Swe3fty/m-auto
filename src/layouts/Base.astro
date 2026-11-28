@@ -1,7 +1,6 @@
 ---
 import '../styles/global.css';
 import Logo from '../components/Logo.astro';
-import ContactBar from '../components/ContactBar.astro';
 import Icone from '../components/Icone.astro';
 import Reserver from '../components/Reserver.astro';
 import { site, liens } from '../site';
@@ -59,6 +58,28 @@ const navigation = [
         )}
       </div>
     </header>
+    <script>
+      // Bulle du menu : glisse sous l'onglet visé (souris ou clavier), revient sur la page active en sortant.
+      const nav = document.querySelector<HTMLElement>('.nav-verre');
+      const bulle = nav?.querySelector<HTMLElement>('.bulle');
+      const actif = bulle?.parentElement;
+      if (nav && bulle && actif) {
+        const viser = (lien: Element | null) => {
+          const a = actif.getBoundingClientRect();
+          const l = lien?.getBoundingClientRect() ?? a;
+          bulle.style.setProperty('--gauche', `${l.left - a.left}px`);
+          bulle.style.setProperty('--droite', `${a.right - l.right}px`);
+        };
+        // Doigt : pas de survol (sinon la bulle part puis revient pendant le tap)
+        nav.addEventListener('pointerover', (e) => {
+          const lien = (e.target as Element).closest('a');
+          if (lien && e.pointerType !== 'touch') viser(lien);
+        });
+        nav.addEventListener('pointerleave', () => viser(null));
+        nav.addEventListener('focusin', (e) => viser((e.target as Element).closest('a')));
+        nav.addEventListener('focusout', () => viser(null));
+      }
+    </script>
 
     <main>
       <slot />
@@ -95,7 +116,6 @@ const navigation = [
       </div>
     </footer>
 
-    {!admin && <ContactBar fixe />}
     {!admin && <Reserver />}
   </body>
 </html>

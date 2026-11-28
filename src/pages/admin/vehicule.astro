@@ -10,7 +10,7 @@ const ok = Astro.url.searchParams.has('ok');
 const urlPublique = v ? new URL(`/v/${v.slug}`, Astro.url).href : '';
 const annee = new Date().getFullYear();
 const nbDetails = v
-  ? [v.puissance_ch, v.cv_fiscaux, v.couleur, v.portes, v.places, v.proprietaires, v.carnet_entretien, v.date_ct, v.equipements, v.lien_leboncoin]
+  ? [v.puissance_ch, v.cv_fiscaux, v.couleur, v.portes, v.places, v.proprietaires, v.carnet_entretien, v.date_ct, v.equipements]
       .filter((x) => x != null && x !== '').length
   : 0;
 ---
@@ -93,6 +93,12 @@ const nbDetails = v
           <textarea name="description" maxlength="10000" rows="6" placeholder="État, entretien, points forts…">{v?.description}</textarea>
         </label>
 
+        <!-- Hors de « Plus de détails » : sans ce lien, le bouton Leboncoin n'apparaît pas sur le site -->
+        <label>Lien de l’annonce Leboncoin <small class="muted">— affiche le bouton « Voir l’annonce Leboncoin » sur le site</small>
+          <input name="lien_leboncoin" type="url" pattern="https://(www\.)?leboncoin\.fr/.*" maxlength="500"
+                 value={v?.lien_leboncoin} placeholder="https://www.leboncoin.fr/ad/voitures/…" />
+        </label>
+
         <label class="interrupteur">
           <input type="checkbox" name="vendu" role="switch" checked={!!v?.vendu} />
           <span class="piste" aria-hidden="true"></span>
@@ -124,10 +130,6 @@ const nbDetails = v
             </fieldset>
             <label>Équipements <small class="muted">— un par ligne</small>
               <textarea name="equipements" maxlength="5000" rows="5" placeholder={'Climatisation\nGPS\nRadar de recul'}>{v?.equipements}</textarea>
-            </label>
-            <label>Lien de l’annonce Leboncoin
-              <input name="lien_leboncoin" type="url" pattern="https://(www\.)?leboncoin\.fr/.*" maxlength="500"
-                     value={v?.lien_leboncoin} placeholder="https://www.leboncoin.fr/ad/voitures/…" />
             </label>
           </div>
         </details>
