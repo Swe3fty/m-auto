@@ -86,6 +86,5 @@ export const miseEnCirculation = (v: Pick<Vehicule, 'annee' | 'mois_circulation'
 // Kilométrage tel qu'affiché sur le site. Obligation : sans preuve, le chiffre du compteur
 // doit être suivi de « non garanti ».
 export function kmAffiche(v: Pick<Vehicule, 'km' | 'km_garanti'>) {
-  // TODO(human)
-  return formatKm(v.km);
+  return v.km_garanti ? formatKm(v.km) : `${formatKm(v.km)} non garanti`;
 }

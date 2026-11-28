@@ -72,9 +72,9 @@ export const formatCentimes = (c: number) =>
   `${(c / 100).toLocaleString('fr-FR', { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 })} €`;
 
 // Texte du tarif de déplacement affiché sur le site (et en aperçu dans l'admin).
-export const libelleDeplacement = (centimesParKm: number) => {
-  // TODO(human)
-};
+// 0 → « offert », 50 → « 0,50 € / km ».
+export const libelleDeplacement = (centimesParKm: number) =>
+  centimesParKm > 0 ? `${formatCentimes(centimesParKm)} / km` : 'offert';
 
 // Comparateur avant/après de l'accueil : chemins de 2 photos dans public/ (même cadrage, format 4:3).
 // null = emplacements « photo à venir ». À FOURNIR par M&Auto.

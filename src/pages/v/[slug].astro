@@ -37,7 +37,7 @@ const equipements = v?.equipements.split('\n').map((e) => e.trim()).filter(Boole
 ) : (
   <Base
     titre={`${v.titre} — ${formatPrix(v.prix)}`}
-    description={`${miseEnCirculation(v)} · ${kmAffiche(v)} ·${v.carburant} · ${v.boite} — ${v.photos.length} photos HD`}
+    description={`${miseEnCirculation(v)} · ${kmAffiche(v)} · ${v.carburant} · ${v.boite} — ${v.photos.length} photos HD`}
     image={v.photos[0] && urlPhoto(v.id, v.photos[0], 'm')}
   >
     <section class="haut">
