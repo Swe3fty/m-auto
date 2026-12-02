@@ -21,6 +21,12 @@ const COLONNES = 'client_nom, client_adresse, client_tel, vehicule, immatriculat
 async function inserer(type: 'devis' | 'facture', champs: unknown[], devisId: number | null) {
   const maintenant = Math.floor(Date.now() / 1000);
   const annee = Number(new Date().toLocaleString('fr-FR', { timeZone: 'Europe/Paris', year: 'numeric' }));
+  // Devis de plus de 3 ans jamais facturés : supprimés (durée annoncée dans la politique de confidentialité).
+  // ponytail: ménage lancé à chaque nouveau document ; passer à un Cron Trigger si le gérant reste des mois sans en créer.
+  await env.DB.prepare(
+    `DELETE FROM documents WHERE type = 'devis' AND cree_le < ?
+     AND id NOT IN (SELECT devis_id FROM documents WHERE devis_id IS NOT NULL)`,
+  ).bind(maintenant - 3 * 365 * 24 * 3600).run();
   const res = await env.DB.prepare(
     `INSERT INTO documents (type, annee, seq, devis_id, cree_le, ${COLONNES})
      SELECT ?, ?, COALESCE(MAX(seq), 0) + 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?

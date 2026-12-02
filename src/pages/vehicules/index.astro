@@ -5,11 +5,56 @@ import { listVehicules } from '../../lib/vehicules';
 
 const vehicules = await listVehicules();
 const nbDispo = vehicules.filter((v) => !v.vendu).length;
+
+// Drapeau à damier décoratif : chaque colonne de cases suit une vague (sinus), ce qui donne l'effet de tissu qui flotte.
+const C = 16, COLS = 10, LIGNES = 6, X0 = 30, Y0 = 14;
+const onde = (c: number) => 7 * Math.sin(c * 0.7);
+const pt = (x: number, y: number) => `${x.toFixed(1)} ${y.toFixed(1)}`;
+let cases = '';
+for (let c = 0; c < COLS; c++) {
+  for (let r = 0; r < LIGNES; r++) {
+    if ((c + r) % 2) continue;
+    const xa = X0 + c * C, xb = xa + C, ya = Y0 + r * C + onde(c), yb = Y0 + r * C + onde(c + 1);
+    cases += `M${pt(xa, ya)}L${pt(xb, yb)}L${pt(xb, yb + C)}L${pt(xa, ya + C)}Z`;
+  }
+}
+const bordHaut = Array.from({ length: COLS + 1 }, (_, c) => pt(X0 + c * C, Y0 + onde(c)));
+const bordBas = Array.from({ length: COLS + 1 }, (_, c) => pt(X0 + c * C, Y0 + LIGNES * C + onde(c))).reverse();
+const contour = `M${bordHaut.join('L')}L${bordBas.join('L')}Z`;
+
+// Titre en plaque d'immatriculation : 12 étoiles en cercle dans le bandeau européen
+const etoiles = Array.from({ length: 12 }, (_, i) => pt(12 + 8 * Math.cos((i * Math.PI) / 6), 12 + 8 * Math.sin((i * Math.PI) / 6)).split(' '));
 ---
 <Base titre="Véhicules d’occasion" description="Tous les véhicules M&Auto, avec galerie photo complète en haute définition.">
-  <section>
+  <section class="stock">
+    <!-- Drapeau à damier en fond, derrière le titre (les cartes blanches passent devant) -->
+    <svg class="damier" viewBox="0 0 200 160" aria-hidden="true">
+      <defs>
+        <!-- Reflet : plus lumineux au milieu du tissu -->
+        <linearGradient id="damier-reflet" gradientUnits="userSpaceOnUse" x1="30" y1="0" x2="190" y2="0">
+          <stop offset="0" stop-color="currentColor" stop-opacity=".55" />
+          <stop offset=".5" stop-color="currentColor" stop-opacity="1" />
+          <stop offset="1" stop-color="currentColor" stop-opacity=".45" />
+        </linearGradient>
+      </defs>
+      <!-- Mât -->
+      <path class="mat" d="M27 6V156" />
+      <circle class="pommeau" cx="27" cy="5" r="3.5" />
+      <!-- Tissu : contour + cases couleur du texte (les autres cases sont le fond de la page) -->
+      <g class="tissu">
+        <path class="contour" d={contour} />
+        <path class="cases" d={cases} />
+      </g>
+    </svg>
     <div class="wrap">
-      <h1 class="titre-section entree">Véhicules</h1>
+      <!-- Titre façon plaque française : bandeau F à gauche, département 29 à droite, vis de fixation -->
+      <h1 class="plaque entree">
+        <span class="bande" aria-hidden="true">
+          <svg viewBox="0 0 24 24">{etoiles.map(([x, y]) => <circle cx={x} cy={y} r="1.3" />)}</svg>F
+        </span>
+        <span class="plaque-texte">Véhicules</span>
+        <span class="bande bande-dep" aria-hidden="true">29</span>
+      </h1>
       <p class="muted entree" style="--d: 1">
         <strong>{nbDispo}</strong> véhicule{nbDispo > 1 ? 's' : ''} disponible{nbDispo > 1 ? 's' : ''} · galeries photo complètes en HD
       </p>
@@ -19,3 +64,48 @@ const nbDispo = vehicules.filter((v) => !v.vendu).length;
     </div>
   </section>
 </Base>
+
+<style>
+  .stock { position: relative; isolation: isolate; overflow: hidden; }
+  .damier {
+    position: absolute; z-index: -1; pointer-events: none;
+    right: 2%; top: .75rem; width: clamp(150px, 22vw, 270px);
+    opacity: .06; rotate: -8deg; color: var(--text);
+  }
+  .damier .mat { stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
+  .damier .pommeau { fill: currentColor; }
+  .damier .contour { fill: none; stroke: currentColor; stroke-opacity: .6; stroke-width: 1.2; stroke-linejoin: round; }
+  .damier .cases { fill: url(#damier-reflet); }
+  /* Le tissu flotte doucement, accroché au mât */
+  .damier .tissu { transform-box: fill-box; transform-origin: left center; animation: flotte 3.5s ease-in-out infinite alternate; }
+  @keyframes flotte { to { transform: skewY(-3deg) scaleX(.96); } }
+
+  /* Plaque d'immatriculation : fond blanc légèrement bombé, liseré noir, bandeaux bleus */
+  .plaque {
+    display: inline-flex; align-items: stretch;
+    margin: 0 0 .9rem; font-size: clamp(1.5rem, 5vw, 2.4rem);
+    background: linear-gradient(180deg, #fff 40%, #eef0f2);
+    color: #111; border: 2px solid #14161a; border-radius: .2em; overflow: hidden;
+    box-shadow: 0 8px 20px -10px rgb(20 22 26 / .5);
+  }
+  .bande {
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    font-size: .4em; width: 2.6em; padding: .45em 0 .35em;
+    background: #039; color: #fff; font-weight: 700; line-height: 1;
+  }
+  .bande svg { width: 1.9em; fill: #fc0; }
+  .bande-dep { justify-content: flex-end; }
+  .plaque-texte {
+    position: relative; padding: .14em .6em .1em;
+    text-transform: uppercase; letter-spacing: .08em; line-height: 1.1;
+    text-shadow: 0 .03em 0 rgb(0 0 0 / .18); /* caractères en relief */
+  }
+  /* Vis de fixation, de part et d'autre du texte */
+  .plaque-texte::before, .plaque-texte::after {
+    content: ''; position: absolute; top: 50%; translate: 0 -50%;
+    width: .15em; height: .15em; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff, #a4aab4 55%, #5b616b);
+  }
+  .plaque-texte::before { left: .2em; }
+  .plaque-texte::after { right: .2em; }
+</style>

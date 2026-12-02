@@ -1,0 +1,203 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../site';
+import { VALIDITE_DEVIS_JOURS } from '../lib/documents';
+// Modèle de CGV pour une micro-entreprise vendant à des particuliers : À FAIRE RELIRE (juriste, chambre de métiers
+// ou médiateur) avant la mise en ligne réelle. Les articles cités sont ceux du Code de la consommation sauf mention.
+---
+<Base titre="Conditions générales de vente" noindex>
+  <section>
+    <div class="wrap legal">
+      <h1>Conditions générales de vente</h1>
+      <p class="maj">Dernière mise à jour : 28 novembre 2026</p>
+
+      <h2>1. Qui sommes-nous et à quoi s’appliquent ces conditions ?</h2>
+      <p>
+        {site.nom} — {site.responsable}, entrepreneur individuel, {site.adresse}, SIRET {site.siret},
+        <a href={`mailto:${site.email}`}>{site.email}</a>, {site.telephone}.
+      </p>
+      <p>
+        Ces conditions s’appliquent aux prestations réalisées par {site.nom} (nettoyage, mécanique, installation
+        CarPlay / Android Auto, ciel étoilé…) et à la vente de véhicules d’occasion, conclues avec des particuliers.
+        Pour un client professionnel, les conditions particulières figurant sur le devis ou la facture s’appliquent en plus.
+      </p>
+
+      <h2>Partie A — Prestations</h2>
+
+      <h3>2. Prix et devis</h3>
+      <p>
+        Les prix sont en euros. {site.tva}. Les prix « à partir de » affichés sur le site sont indicatifs : le prix
+        définitif dépend du véhicule et figure sur le devis. Le devis est gratuit et valable {VALIDITE_DEVIS_JOURS} jours.
+      </p>
+      <p>
+        Intervention à domicile : {site.zone.charAt(0).toLowerCase() + site.zone.slice(1)}. Le déplacement est facturé au
+        kilomètre (aller simple depuis l’atelier), au tarif affiché sur la page d’accueil le jour de la demande et repris
+        sur le devis.
+      </p>
+
+      <h3>3. Réservation et conclusion du contrat</h3>
+      <p>
+        La demande envoyée depuis le site (bouton « Réserver ») ne vous engage pas : {site.nom} vous rappelle pour
+        confirmer le prix et le créneau. Le contrat est conclu à l’acceptation du devis (« bon pour accord ») ou,
+        sans devis, à la confirmation du rendez-vous.
+      </p>
+
+      <h3>4. Réalisation</h3>
+      <ul>
+        <li>À domicile, vous mettez à disposition un emplacement accessible pour le véhicule.</li>
+        <li>Les délais annoncés sont indicatifs ; en cas d’empêchement, {site.nom} vous prévient au plus tôt.</li>
+        <li>Si un travail supplémentaire s’avère nécessaire, il n’est jamais réalisé sans votre accord préalable sur un nouveau prix.</li>
+        <li>Les pièces remplacées vous sont rendues si vous le demandez.</li>
+        <li>Pensez à retirer vos objets de valeur du véhicule avant l’intervention.</li>
+      </ul>
+
+      <h3>5. Droit de rétractation</h3>
+      <p>
+        Si le contrat est conclu hors de l’atelier (chez vous) ou à distance (par téléphone ou message, sans vous être
+        déplacé), vous disposez de 14 jours à compter de sa conclusion pour vous rétracter, sans motif ni frais
+        (article L221-18). Il suffit de nous le dire clairement par e-mail ou par courrier, par exemple avec le
+        <a href="#formulaire-retractation">formulaire ci-dessous</a>. Nous vous remboursons au plus tard 14 jours après
+        votre décision, avec le même moyen de paiement.
+      </p>
+      <p>
+        Si vous demandez expressément que la prestation commence avant la fin de ce délai puis vous rétractez, vous payez
+        la part déjà réalisée (article L221-25). Il n’y a pas de droit de rétractation pour une prestation entièrement
+        réalisée avant la fin du délai à votre demande expresse, avec renoncement exprès à ce droit, ni pour des travaux
+        d’entretien ou de réparation urgents à domicile que vous avez expressément demandés (article L221-28).
+        Un contrat conclu à l’atelier n’ouvre pas de droit de rétractation.
+      </p>
+
+      <h3>6. Paiement</h3>
+      <p>
+        Le paiement est dû à la fin de la prestation, à réception de la facture, sans escompte pour paiement anticipé.
+        Un acompte peut être demandé sur le devis lorsque des pièces sont commandées pour vous.
+      </p>
+      <p>
+        Moyens acceptés : espèces (dans la limite de 1 000 € pour un particulier domicilié en France, article D112-3 du
+        Code monétaire et financier), virement, carte bancaire et chèque.
+      </p>
+
+      <h3>7. Garantie des prestations</h3>
+      <p>
+        Si une prestation n’est pas conforme à ce qui était convenu, signalez-le-nous rapidement : nous la reprenons sans
+        frais. Les pièces que nous fournissons bénéficient des garanties légales de conformité et des vices cachés
+        (voir la partie B) et, le cas échéant, de la garantie de leur fabricant.
+      </p>
+
+      <h2>Partie B — Vente de véhicules d’occasion</h2>
+
+      <h3>8. Annonces et commande</h3>
+      <p>
+        Les annonces du site sont fournies à titre indicatif. Le véhicule vendu (kilométrage, date de première mise en
+        circulation, équipements, état) est décrit dans le bon de commande, qui avec la facture fait foi. La vente est
+        conclue à la signature du bon de commande. Les sommes versées à la commande constituent un acompte : la vente est
+        alors ferme pour les deux parties.
+      </p>
+
+      <h3>9. Prix, paiement et remise du véhicule</h3>
+      <p>
+        Le prix affiché est le prix total ({site.tva}). Le solde est payé
+        avant la remise des clés et des documents, par les moyens indiqués à l’article 6 ; en cas de paiement par chèque,
+        le véhicule est remis après encaissement. Le véhicule est retiré à l’atelier.
+      </p>
+      <p>
+        Vous recevez le certificat d’immatriculation barré, le certificat de cession, un certificat de situation
+        administrative (« non-gage ») récent et, pour un véhicule de plus de 4 ans, le procès-verbal d’un contrôle
+        technique de moins de 6 mois. Vous devez faire immatriculer le véhicule à votre nom dans le mois qui suit l’achat.
+      </p>
+
+      <h3>10. Droit de rétractation</h3>
+      <p>
+        L’achat d’un véhicule conclu à l’atelier n’ouvre pas de droit de rétractation. Si, exceptionnellement, la vente
+        est conclue à distance sans que vous vous soyez déplacé, vous disposez de 14 jours à compter de la remise du
+        véhicule pour vous rétracter (article L221-18).
+      </p>
+
+      <h3>11. Garanties légales</h3>
+      <p>
+        Tout véhicule vendu à un particulier bénéficie de la garantie légale de conformité et de la garantie des vices
+        cachés, dans les conditions ci-dessous. Une éventuelle garantie commerciale supplémentaire est décrite dans le
+        bon de commande ; elle s’ajoute aux garanties légales sans les remplacer.
+      </p>
+      <!-- Encadré imposé par le décret n° 2022-946 (annexe), adapté aux biens d'occasion : à vérifier sur Légifrance. -->
+      <div class="encadre">
+        <p>
+          Le consommateur dispose d’un délai de deux ans à compter de la délivrance du bien pour obtenir la mise en œuvre
+          de la garantie légale de conformité en cas d’apparition d’un défaut de conformité. Pour un bien d’occasion,
+          durant les douze mois suivant la délivrance, le consommateur n’est tenu d’établir que l’existence du défaut de
+          conformité et non la date d’apparition de celui-ci.
+        </p>
+        <p>
+          La garantie légale de conformité emporte obligation pour le professionnel, le cas échéant, de fournir toutes les
+          mises à jour nécessaires au maintien de la conformité du bien.
+        </p>
+        <p>
+          La garantie légale de conformité donne au consommateur droit à la réparation ou au remplacement du bien dans un
+          délai de trente jours suivant sa demande, sans frais et sans inconvénient majeur pour lui. Si le bien est réparé
+          dans le cadre de la garantie légale de conformité, le consommateur bénéficie d’une extension de six mois de la
+          garantie initiale. Si le consommateur demande la réparation du bien, mais que le vendeur impose le remplacement,
+          la garantie légale de conformité est renouvelée pour une période de deux ans à compter de la date de
+          remplacement du bien.
+        </p>
+        <p>
+          Le consommateur peut obtenir une réduction du prix d’achat en conservant le bien ou mettre fin au contrat en se
+          faisant rembourser intégralement contre restitution du bien, si : 1° le professionnel refuse de réparer ou de
+          remplacer le bien ; 2° la réparation ou le remplacement du bien intervient après un délai de trente jours ;
+          3° la réparation ou le remplacement du bien occasionne un inconvénient majeur pour le consommateur ; 4° la
+          non-conformité du bien persiste en dépit de la tentative de mise en conformité du vendeur restée infructueuse.
+        </p>
+        <p>
+          Le consommateur a également droit à une réduction du prix du bien ou à la résolution du contrat lorsque le défaut
+          de conformité est si grave qu’il justifie que la réduction du prix ou la résolution du contrat soit immédiate.
+          Le consommateur n’est alors pas tenu de demander la réparation ou le remplacement du bien au préalable. Le
+          consommateur n’a pas droit à la résolution de la vente si le défaut de conformité est mineur.
+        </p>
+        <p>
+          Toute période d’immobilisation du bien en vue de sa réparation ou de son remplacement suspend la garantie qui
+          restait à courir jusqu’à la délivrance du bien remis en état.
+        </p>
+        <p>
+          Les droits mentionnés ci-dessus résultent de l’application des articles L217-1 à L217-32 du Code de la
+          consommation. Le vendeur qui fait obstacle de mauvaise foi à la mise en œuvre de la garantie légale de
+          conformité encourt une amende civile d’un montant maximal de 300 000 euros, qui peut être porté jusqu’à 10 % du
+          chiffre d’affaires moyen annuel (article L241-5 du Code de la consommation).
+        </p>
+        <p>
+          Le consommateur bénéficie également de la garantie légale des vices cachés en application des articles 1641 à
+          1649 du Code civil, pendant une durée de deux ans à compter de la découverte du défaut. Cette garantie donne
+          droit à une réduction de prix si le bien est conservé ou à un remboursement intégral contre restitution du bien.
+        </p>
+      </div>
+
+      <h2>Partie C — Dispositions communes</h2>
+
+      <h3>12. Réclamations et médiation</h3>
+      <p>
+        Adressez d’abord votre réclamation par écrit à <a href={`mailto:${site.email}`}>{site.email}</a> ou à
+        l’adresse de l’atelier. À défaut d’accord, vous pouvez recourir gratuitement au médiateur de la consommation :
+        {site.mediateur.nom}, {site.mediateur.adresse}, <a href={site.mediateur.site} rel="noopener">{site.mediateur.site.replace(/^https?:\/\//, '')}</a>.
+      </p>
+
+      <h3>13. Données personnelles</h3>
+      <p>Voir notre <a href="/confidentialite/">politique de confidentialité</a>.</p>
+
+      <h3>14. Droit applicable</h3>
+      <p>
+        Ces conditions sont soumises au droit français. En cas de litige, le consommateur peut saisir la juridiction du
+        lieu où il demeurait au moment de la conclusion du contrat ou de la survenance du fait dommageable.
+      </p>
+
+      <h2 id="formulaire-retractation">Formulaire de rétractation</h2>
+      <p class="muted">À compléter et renvoyer uniquement si vous souhaitez vous rétracter (modèle de l’annexe à l’article R221-1).</p>
+      <div class="encadre">
+        <p>À l’attention de {site.nom} — {site.responsable}, {site.adresse}, {site.email} :</p>
+        <p>Je vous notifie par la présente ma rétractation du contrat portant sur la prestation de services ou la vente du bien ci-dessous :</p>
+        <p>Commandé le / reçu le : ……………………</p>
+        <p>Nom du consommateur : ……………………</p>
+        <p>Adresse du consommateur : ……………………</p>
+        <p>Signature du consommateur (uniquement en cas d’envoi sur papier) : ……………………</p>
+        <p>Date : ……………………</p>
+      </div>
+    </div>
+  </section>
+</Base>

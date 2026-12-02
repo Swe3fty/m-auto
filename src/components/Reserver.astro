@@ -57,13 +57,12 @@ const NB_PAS = 5;
 
       <fieldset class="r-pas" hidden>
         <legend>Quand ?</legend>
-        <label>Date souhaitée <span class="muted">(facultatif)</span>
-          <input type="date" name="date_souhaitee" />
+        <label>Date souhaitée
+          <input type="date" name="date_souhaitee" required />
         </label>
         <div class="r-puces">
-          <label><input type="radio" name="moment" value="matin" />Matin</label>
+          <label><input type="radio" name="moment" value="matin" required />Matin</label>
           <label><input type="radio" name="moment" value="apres-midi" />Après-midi</label>
-          <label><input type="radio" name="moment" value="indifferent" checked />Peu importe</label>
         </div>
         <p class="muted petit">{site.horaires}. Le créneau vous sera confirmé par téléphone.</p>
       </fieldset>
@@ -78,7 +77,7 @@ const NB_PAS = 5;
         </label>
         <!-- Champ piège : invisible pour un humain, rempli par les robots -->
         <label class="r-piege" aria-hidden="true">Site web <input name="site_web" tabindex="-1" autocomplete="off" /></label>
-        <p class="muted petit">Vos coordonnées servent uniquement à vous recontacter pour cette demande. <a href="/mentions-legales/">En savoir plus</a></p>
+        <p class="muted petit">Vos coordonnées servent uniquement à vous recontacter pour cette demande. <a href="/confidentialite/">En savoir plus</a></p>
       </fieldset>
 
       <div class="r-fin" hidden>
@@ -136,13 +135,13 @@ const NB_PAS = 5;
 
   function recap() {
     const d = new FormData(form);
-    const date = String(d.get('date_souhaitee') || '');
-    const moment = { matin: 'le matin', 'apres-midi': 'l’après-midi', indifferent: '' }[String(d.get('moment'))] ?? '';
+    const date = String(d.get('date_souhaitee')).split('-').reverse().join('/');
+    const moment = d.get('moment') === 'matin' ? 'le matin' : 'l’après-midi';
     return [
       d.get('prestation'),
       d.get('lieu') === 'domicile' ? 'À domicile' : 'À l’atelier',
       d.get('vehicule'),
-      [date ? date.split('-').reverse().join('/') : 'Date libre', moment].filter(Boolean).join(', '),
+      `${date}, ${moment}`,
     ].join(' · ');
   }
 
@@ -208,7 +207,7 @@ const NB_PAS = 5;
     width: min(560px, 100% - 2rem); max-height: min(92vh, 780px);
     padding: 0; border: 1px solid var(--line); border-radius: var(--radius);
     background: var(--surface); color: var(--text);
-    box-shadow: 0 30px 80px -20px rgb(0 0 0 / .8);
+    box-shadow: 0 30px 80px -20px rgb(20 22 26 / .5);
   }
   .reserver[open] { display: flex; animation: monte .35s var(--ease) both; }
   .reserver::backdrop { background: rgb(0 0 0 / .6); backdrop-filter: blur(4px); }
@@ -246,7 +245,7 @@ const NB_PAS = 5;
     font-weight: 400; transition: border-color .2s, background-color .2s;
   }
   .r-option:hover { border-color: var(--line-fort); }
-  .r-option:has(input:checked) { border-color: var(--text); background: #2a2f36; }
+  .r-option:has(input:checked) { border-color: var(--text); background: var(--surface-3); }
   .r-option:has(input:focus-visible) { outline: 2px solid var(--text); outline-offset: 2px; }
   .r-option input, .r-puces input { position: absolute; opacity: 0; pointer-events: none; }
   .r-option strong { display: block; }
@@ -264,19 +263,19 @@ const NB_PAS = 5;
     padding: .45rem .9rem; border-radius: 999px;
     background: var(--surface-2); border: 1px solid var(--line); font-weight: 600;
   }
-  .r-puces label:has(input:checked) { border-color: var(--text); background: #2a2f36; }
+  .r-puces label:has(input:checked) { border-color: var(--text); background: var(--surface-3); }
   .r-puces label:has(input:focus-visible) { outline: 2px solid var(--text); outline-offset: 2px; }
 
   .r-recap { margin: 0; padding: .7rem .9rem; border-radius: 10px; background: var(--surface-2); color: var(--muted); font-size: .9rem; }
   .r-piege { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-  .r-erreur { margin: 1rem 0 0; padding: .75rem 1rem; border-radius: 10px; background: rgb(225 6 0 / .12); border: 1px solid rgb(225 6 0 / .5); color: #ffb3ad; }
+  .r-erreur { margin: 1rem 0 0; padding: .75rem 1rem; border-radius: 10px; background: rgb(225 6 0 / .12); border: 1px solid rgb(225 6 0 / .5); color: var(--red); }
 
   .r-fin { text-align: center; padding-block: 1.5rem; }
   .r-fin h3 { margin: .5rem 0 .3rem; }
   .r-coche {
     display: grid; place-items: center; margin: 0 auto;
     width: 3.5rem; height: 3.5rem; border-radius: 50%;
-    background: rgb(111 220 140 / .12); border: 1px solid rgb(111 220 140 / .45); color: #a9efbd; font-size: 1.6rem;
+    background: rgb(26 127 55 / .08); border: 1px solid rgb(26 127 55 / .4); color: var(--ok); font-size: 1.6rem;
   }
 
   .r-nav {

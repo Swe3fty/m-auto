@@ -43,5 +43,5 @@ const supprime = Astro.url.searchParams.has('supprime');
   .liste li { display: grid; grid-template-columns: 96px 1fr auto; gap: 1rem; align-items: center; padding: .6rem; }
   .liste img, .vide { width: 96px; height: 72px; object-fit: cover; border-radius: 6px; background: var(--surface-2); }
   @media (max-width: 600px) { .liste li { grid-template-columns: 72px 1fr; } .liste img, .vide { width: 72px; height: 54px; } .liste .btns { grid-column: 1 / -1; } }
-  .info { color: #6fdc8c; }
+  .info { color: var(--ok); }
 </style>

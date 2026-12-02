@@ -1,0 +1,87 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../site';
+// Modèle rédigé pour le site : À FAIRE RELIRE (CNIL, juriste ou chambre de métiers) avant la mise en ligne réelle.
+// Toute nouvelle donnée collectée ou tout nouveau service externe doit être ajouté ici.
+---
+<Base titre="Politique de confidentialité" noindex>
+  <section>
+    <div class="wrap legal">
+      <h1>Politique de confidentialité</h1>
+      <p class="maj">Dernière mise à jour : 28 novembre 2026</p>
+
+      <h2>Qui est responsable de vos données ?</h2>
+      <p>
+        {site.responsable} ({site.nom}), entrepreneur individuel — {site.adresse} —
+        <a href={`mailto:${site.email}`}>{site.email}</a>.
+      </p>
+
+      <h2>Quelles données, pourquoi et combien de temps ?</h2>
+
+      <h3>Demande de réservation (bouton « Réserver »)</h3>
+      <p>
+        Prestation choisie, lieu (atelier ou domicile), véhicule, date souhaitée, nom, téléphone et précisions éventuelles.
+        Elles servent uniquement à vous recontacter pour organiser l’intervention, à votre demande
+        (base légale : mesures précontractuelles, art. 6.1.b du RGPD). Elles sont supprimées par {site.nom} une fois la
+        demande traitée, et automatiquement au plus tard 12 mois après leur envoi.
+      </p>
+      <p>
+        Votre adresse IP est enregistrée avec la demande pour limiter les envois abusifs
+        (base légale : intérêt légitime, sécurité du site) puis effacée au bout de 24 heures.
+      </p>
+
+      <h3>Devis et factures</h3>
+      <p>
+        Nom, adresse, téléphone, véhicule, immatriculation et kilométrage, pour établir vos devis et factures
+        (base légale : exécution du contrat et obligations comptables). Les factures sont conservées 10 ans
+        (article L123-22 du Code de commerce). Un devis qui n’a pas donné lieu à une facture est supprimé
+        automatiquement 3 ans après son émission.
+      </p>
+
+      <h3>Espace d’administration</h3>
+      <p>
+        Les tentatives de connexion échouées à l’espace réservé au gérant sont enregistrées avec leur adresse IP pour
+        bloquer les attaques (intérêt légitime, sécurité), puis effacées au bout de 24 heures.
+      </p>
+
+      <h2>Qui y a accès ?</h2>
+      <p>
+        Seul {site.nom} consulte vos données. Elles ne sont ni vendues, ni louées, ni utilisées à des fins publicitaires.
+        Le site et sa base de données sont hébergés par Cloudflare (sous-traitant), qui peut traiter des données aux
+        États-Unis dans le cadre du Data Privacy Framework UE–États-Unis.
+      </p>
+
+      <h2>Services externes</h2>
+      <ul>
+        <li>
+          <strong>Carte de la page d’accueil</strong> : fournie par OpenStreetMap. En l’affichant, votre navigateur transmet
+          votre adresse IP aux serveurs de la fondation OpenStreetMap (Royaume-Uni), sans cookie. Données cartographiques
+          © les contributeurs d’<a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> (licence ODbL).
+        </li>
+        <li>
+          <strong>Bouton « Itinéraire »</strong> : il ouvre Google Maps. Rien n’est chargé chez Google avant votre clic ;
+          ensuite, la <a href="https://policies.google.com/privacy?hl=fr" rel="noopener">politique de Google</a> s’applique.
+        </li>
+        <li>
+          <strong>Instagram, TikTok, WhatsApp</strong> : si vous nous contactez par ces services, vos messages passent par
+          eux et sont soumis à leur propre politique de confidentialité. Le site n’intègre aucun de leurs traceurs.
+        </li>
+      </ul>
+
+      <h2>Cookies</h2>
+      <p>
+        Ce site ne dépose aucun cookie de suivi, publicitaire ou de mesure d’audience. Seul un cookie de session,
+        strictement nécessaire, est utilisé pour l’espace d’administration réservé à {site.nom} : il ne nécessite pas
+        votre consentement. Les polices de caractères sont hébergées sur le site lui-même.
+      </p>
+
+      <h2>Vos droits</h2>
+      <p>
+        Vous disposez d’un droit d’accès, de rectification, d’effacement, de limitation, d’opposition et de portabilité
+        sur vos données. Pour les exercer, écrivez à <a href={`mailto:${site.email}`}>{site.email}</a> : nous répondons
+        sous un mois. Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL
+        (<a href="https://www.cnil.fr/fr/plaintes" rel="noopener">www.cnil.fr</a>).
+      </p>
+    </div>
+  </section>
+</Base>

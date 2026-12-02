@@ -16,7 +16,7 @@ const message =
 <Base titre="Connexion" admin>
   <section class="connexion">
     <form class="carte boite entree" method="post" action="/api/connexion">
-      <Logo hauteur={70} tourne />
+      <Logo hauteur={70} tourne papier />
       <h1>Espace administrateur</h1>
       <p class="muted">Réservé à la gestion des annonces M&Auto.</p>
 
@@ -55,14 +55,14 @@ const message =
     width: min(440px, 100%);
     padding: 2.2rem 2rem;
     display: grid; gap: 1rem; justify-items: center;
-    box-shadow: 0 30px 60px -30px rgb(0 0 0 / .9);
+    box-shadow: 0 30px 60px -30px rgb(20 22 26 / .35);
   }
   .boite h1 { margin: .3rem 0 0; font-size: 1.7rem; text-align: center; }
   .boite p { margin: 0; text-align: center; }
   .boite label { width: 100%; }
   .alerte, .info { width: 100%; padding: .75rem 1rem; border-radius: 10px; }
-  .alerte { background: rgb(225 6 0 / .12); border: 1px solid rgb(225 6 0 / .5); color: #ffb3ad; animation: secoue .4s; }
-  .info { background: rgb(111 220 140 / .1); border: 1px solid rgb(111 220 140 / .4); color: #a9efbd; }
+  .alerte { background: rgb(225 6 0 / .12); border: 1px solid rgb(225 6 0 / .5); color: var(--red); animation: secoue .4s; }
+  .info { background: rgb(26 127 55 / .08); border: 1px solid rgb(26 127 55 / .4); color: var(--ok); }
   .champ-mdp { position: relative; display: block; }
   .champ-mdp input { padding-right: 5.5rem; }
   .voir {

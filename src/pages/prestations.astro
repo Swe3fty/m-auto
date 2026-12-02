@@ -11,7 +11,13 @@ const prestations = await prestationsAvecPrix(); // prix modifiables dans l'admi
 <Base titre="Prestations" description="Nettoyage, mécanique, CarPlay, ciel étoilé : les services M&Auto, à l’atelier ou à domicile.">
   <section>
     <div class="wrap">
-      <h1 class="titre-section entree">Nos prestations</h1>
+      <!-- Titre façon écran de tableau de bord : un voyant par prestation, qui s'allument tour à tour comme au contact -->
+      <h1 class="tableau entree">
+        <span class="voyants" aria-hidden="true">
+          {prestations.map((p, i) => <span class="voyant" style={`--i: ${i}`}><Icone nom={p.icone} /></span>)}
+        </span>
+        <span class="tableau-texte">Nos prestations</span>
+      </h1>
       <p class="muted intro entree" style="--d: 1">À l’atelier ({site.adresse}) ou chez vous. {site.zone}.</p>
       <!-- Instagram = vitrine des réalisations : annoncé avant les cartes, pour être vu même sans défiler -->
       <a class="insta carte entree" style="--d: 2" href={liens.instagram} target="_blank" rel="noopener">
@@ -33,7 +39,7 @@ const prestations = await prestationsAvecPrix(); // prix modifiables dans l'admi
       <div class="appel carte reveal">
         <div>
           <h2>Demander un devis</h2>
-          <p class="muted">Le plus rapide : un message sur Instagram, avec une photo du véhicule.</p>
+          <p class="muted">Un message sur Instagram avec une photo du véhicule, ou une demande de réservation.</p>
         </div>
         <ContactBar />
       </div>
@@ -42,6 +48,23 @@ const prestations = await prestationsAvecPrix(); // prix modifiables dans l'admi
 </Base>
 
 <style>
+  /* Titre + voyants ambre de tableau de bord, directement sur le fond blanc (sans cadre) */
+  .tableau {
+    display: inline-flex; flex-wrap: wrap; align-items: center; gap: .3em .55em;
+    margin: 0 0 .9rem; font-size: clamp(1.15rem, 4.6vw, 2.2rem);
+  }
+  .tableau-texte { text-transform: uppercase; letter-spacing: .05em; line-height: 1.1; }
+  .voyants { display: flex; gap: .2em; }
+  /* État final allumé : sans animation (mouvement réduit), les voyants restent visibles */
+  .voyant {
+    display: grid; color: #ffb020; filter: drop-shadow(0 0 .12em rgb(255 176 32 / .7));
+    animation: contact 1.6s calc(.5s + var(--i) * .2s) var(--ease) both;
+  }
+  .voyant :global(svg) { width: .68em; height: .68em; }
+  @keyframes contact {
+    from { opacity: .15; filter: none; }
+    30% { opacity: 1; filter: drop-shadow(0 0 .3em #ffb020); }
+  }
   .intro { max-width: 60ch; margin-bottom: 1.5rem; }
   .insta {
     display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.25rem;

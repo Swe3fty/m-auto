@@ -2,106 +2,29 @@
 import Base from '../layouts/Base.astro';
 import ContactBar from '../components/ContactBar.astro';
 import Icone from '../components/Icone.astro';
-import { listVehicules, statsStock, urlPhoto, srcset, formatPrix } from '../lib/vehicules';
+import Logo from '../components/Logo.astro';
 import { site, avantApres, zone, formatCentimes, libelleDeplacement } from '../site';
 import { prestationsAvecPrix, centimesParKm } from '../lib/tarifs';
 
-const [enVente, stock, prestations, prixKm] = await Promise.all([
-  listVehicules({ limit: 5, dispoSeulement: true }), statsStock(), prestationsAvecPrix(), centimesParKm(),
-]);
-// Photo du panneau « Acheter » : la photo principale du dernier véhicule en vente.
-const vedette = enVente.find((v) => v.photos.length);
+const [prestations, prixKm] = await Promise.all([prestationsAvecPrix(), centimesParKm()]);
 const nettoyage = prestations[0];
-
-// Drapeau à damier décoratif : chaque colonne de cases suit une vague (sinus), ce qui donne l'effet de tissu qui flotte.
-const C = 16, COLS = 10, LIGNES = 6, X0 = 30, Y0 = 14;
-const onde = (c: number) => 7 * Math.sin(c * 0.7);
-const pt = (x: number, y: number) => `${x.toFixed(1)} ${y.toFixed(1)}`;
-let cases = '';
-for (let c = 0; c < COLS; c++) {
-  for (let r = 0; r < LIGNES; r++) {
-    if ((c + r) % 2) continue;
-    const xa = X0 + c * C, xb = xa + C, ya = Y0 + r * C + onde(c), yb = Y0 + r * C + onde(c + 1);
-    cases += `M${pt(xa, ya)}L${pt(xb, yb)}L${pt(xb, yb + C)}L${pt(xa, ya + C)}Z`;
-  }
-}
-const bordHaut = Array.from({ length: COLS + 1 }, (_, c) => pt(X0 + c * C, Y0 + onde(c)));
-const bordBas = Array.from({ length: COLS + 1 }, (_, c) => pt(X0 + c * C, Y0 + LIGNES * C + onde(c))).reverse();
-const contour = `M${bordHaut.join('L')}L${bordBas.join('L')}Z`;
-
-// Engrenage décoratif du panneau « J'entretiens » : 14 dents trapézoïdales, calculées en coordonnées polaires.
-const DENTS = 14, R_PIED = 40, R_TETE = 47;
-const polaire = (r: number, a: number) => pt(50 + r * Math.cos(a), 50 + r * Math.sin(a));
-const pas = (2 * Math.PI) / DENTS;
-const dents = Array.from({ length: DENTS }, (_, i) => {
-  const a = i * pas;
-  return [polaire(R_PIED, a - pas * 0.3), polaire(R_TETE, a - pas * 0.17), polaire(R_TETE, a + pas * 0.17), polaire(R_PIED, a + pas * 0.3)];
-}).flat();
-const engrenage = `M${dents.join('L')}Z`;
+// Photo FICTIVE d'illustration (Wikimedia Commons, CC0, crédit dans mentions-legales.astro) : à remplacer par une vraie photo M&Auto.
+const photoAccueil = '/accueil/voiture.webp';
 ---
-<Base titre={site.nom} image={vedette && urlPhoto(vedette.id, vedette.photos[0], 'm')}>
-  <!-- Deux parcours : chaque visiteur va directement à ce qui le concerne -->
+<Base titre={site.nom} image={photoAccueil}>
+  <!-- Accroche + deux boutons à gauche, photo à droite (rien n'est écrit sur la photo) -->
   <section class="accueil">
-    <!-- Drapeau à damier en fond, derrière le titre et les panneaux (cases calculées dans l'en-tête de la page) -->
-    <svg class="damier" viewBox="0 0 200 160" aria-hidden="true">
-        <defs>
-          <!-- Reflet : plus lumineux au milieu du tissu -->
-          <linearGradient id="damier-reflet" gradientUnits="userSpaceOnUse" x1="30" y1="0" x2="190" y2="0">
-            <stop offset="0" stop-color="#fff" stop-opacity=".55" />
-            <stop offset=".5" stop-color="#fff" stop-opacity="1" />
-            <stop offset="1" stop-color="#fff" stop-opacity=".45" />
-          </linearGradient>
-        </defs>
-        <!-- Mât -->
-        <path class="mat" d="M27 6V156" />
-        <circle class="pommeau" cx="27" cy="5" r="3.5" />
-        <!-- Tissu : contour + cases blanches (les cases sombres sont le fond de la page) -->
-        <g class="tissu">
-          <path class="contour" d={contour} />
-          <path class="cases" d={cases} />
-        </g>
-      </svg>
-    <div class="wrap">
-      <p class="sur-titre entree">{site.nom} · Finistère</p>
-      <h1 class="entree" style="--d: 1">Que peut-on faire pour vous&nbsp;?</h1>
-    </div>
-    <div class="wrap duo">
-      <article class="voie voie-achat entree" style="--d: 2">
-        {vedette && (
-          <img class="voie-img" src={urlPhoto(vedette.id, vedette.photos[0], 'm')} srcset={srcset(vedette.id, vedette.photos[0])}
-               sizes="(max-width: 800px) 100vw, 60vw" alt="" fetchpriority="high" decoding="async" />
-        )}
-        <div class="voie-contenu">
-          <span class="voie-num">01 · Acheter</span>
-          <h2><a class="voie-lien" href="/vehicules/">J’achète <br />une voiture</a></h2>
-          <p>
-            {stock.n
-              ? `${stock.n} véhicule${stock.n > 1 ? 's' : ''} en vente · dès ${formatPrix(stock.min!)}`
-              : 'Nouveaux arrivages très bientôt'}
-          </p>
-          <span class="btn btn-clair" aria-hidden="true">Voir le stock <Icone nom="fleche" /></span>
+    <div class="wrap heros">
+      <div>
+        <p class="sur-titre entree">{site.nom} · Finistère</p>
+        <h1 class="entree" style="--d: 1">Un pépin mécanique&nbsp;? Envie d’un CarPlay&nbsp;? <span class="muted">On s’occupe de votre voiture.</span></h1>
+        <div class="btns entree" style="--d: 2">
+          <a class="btn btn-clair" href="/vehicules/">Véhicules <Icone nom="fleche" /></a>
+          <a class="btn btn-clair" href="/prestations/">Prestations <Icone nom="fleche" /></a>
         </div>
-      </article>
-
-      <article class="voie voie-service entree" style="--d: 3">
-        <img class="voie-img" src={prestations[1].photo} alt="" decoding="async" />
-        <svg class="voie-engrenage" viewBox="0 0 100 100" aria-hidden="true">
-          <path d={engrenage} />
-          <circle cx="50" cy="50" r="31" />
-          <circle cx="50" cy="50" r="12" />
-          <circle cx="50" cy="50" r="5" />
-          <!-- 6 rayons entre le moyeu et la couronne -->
-          <path d={Array.from({ length: 6 }, (_, i) => `M${polaire(12, (i * Math.PI) / 3)}L${polaire(31, (i * Math.PI) / 3)}`).join('')} />
-        </svg>
-        <div class="voie-contenu">
-          <span class="voie-num">02 · Entretenir</span>
-          <h2><a class="voie-lien" href="/prestations/">J’entretiens <br />ma voiture</a></h2>
-          <ul class="voie-services">
-            {prestations.map((p) => <li><Icone nom={p.icone} />{p.titre}</li>)}
-          </ul>
-          <button type="button" class="btn btn-clair voie-action" data-reserver>Réserver <Icone nom="calendrier" /></button>
-        </div>
-      </article>
+      </div>
+      <img class="heros-img entree" style="--d: 3" src={photoAccueil} width="1280" height="854"
+           alt="Audi R8 noire vue de l’arrière, feux allumés, dans une rue en fin de journée" fetchpriority="high" decoding="async" />
     </div>
   </section>
 
@@ -123,14 +46,14 @@ const engrenage = `M${dents.join('L')}Z`;
         </div>
         <span class="etiquette e-avant" aria-hidden="true">Avant</span>
         <span class="etiquette e-apres" aria-hidden="true">Après</span>
-        <div class="poignee" aria-hidden="true"></div>
+        <div class="poignee" aria-hidden="true"><span class="poignee-logo"><Logo hauteur={42} engrenage /></span></div>
         <input type="range" min="0" max="100" value="50" aria-label="Comparer avant et après : glisser ou utiliser les flèches" />
       </div>
     </div>
   </section>
 
-  <!-- Zone d'intervention -->
-  <section>
+  <!-- Zone d'intervention (fond uni : les traces de pneu ne passent pas derrière) -->
+  <section class="fond-uni">
     <div class="wrap zone">
       <div class="reveal">
         <h2 class="titre-section">Pas le temps de passer au garage&nbsp;?</h2>
@@ -174,7 +97,7 @@ const engrenage = `M${dents.join('L')}Z`;
         </svg>
         <div>
           <h2>Une question ? Un essai ?</h2>
-          <p class="muted">Écrivez-nous sur Instagram ou TikTok.</p>
+          <p class="muted">Écrivez-nous sur Instagram ou faites une demande de réservation.</p>
         </div>
         <ContactBar />
       </div>
@@ -222,107 +145,30 @@ const engrenage = `M${dents.join('L')}Z`;
 </script>
 
 <style>
-  /* ---------- Deux parcours ---------- */
-  .accueil { padding-block: 2.5rem 2.5rem; }
+  /* ---------- En-tête de l'accueil : accroche + boutons | photo ---------- */
+  .accueil { padding-block: 4.5rem 2.5rem; }
+  .heros { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
   .sur-titre { margin: 0 0 .4rem; color: var(--muted); font-size: .8rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
-  .accueil h1 { font-size: clamp(2rem, 4.6vw, 3.2rem); margin: 0 0 1.5rem; text-wrap: balance; }
-
-  .duo { display: grid; gap: 1rem; grid-template-columns: 1fr 1fr; transition: grid-template-columns .6s var(--ease); }
-  /* Ordinateur : le panneau survolé s'élargit */
-  @media (hover: hover) and (min-width: 801px) {
-    .duo:has(.voie-achat:hover) { grid-template-columns: 1.3fr .7fr; }
-    .duo:has(.voie-service:hover) { grid-template-columns: .7fr 1.3fr; }
-  }
-  @media (max-width: 800px) { .duo { grid-template-columns: 1fr; } }
-
-  .voie {
-    position: relative; isolation: isolate; overflow: hidden;
-    display: flex; align-items: end;
-    min-height: clamp(280px, 42vh, 400px);
-    border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface);
-    transition: border-color .3s;
-  }
-  .voie:hover { border-color: var(--line-fort); }
-  .voie-img { position: absolute; inset: 0; z-index: -3; width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease); }
-  .voie:hover .voie-img { transform: scale(1.04); }
-  /* Voile : texte lisible en bas, photo visible en haut */
-  .voie::before {
-    content: ''; position: absolute; inset: 0; z-index: -2;
-    background: linear-gradient(0deg, rgb(20 22 26 / .96) 0%, rgb(20 22 26 / .6) 50%, rgb(20 22 26 / .15) 100%);
-  }
-  .voie-service::before { background: linear-gradient(0deg, rgb(20 22 26 / .97) 0%, rgb(20 22 26 / .75) 55%, rgb(20 22 26 / .4) 100%); }
-  /* Engrenage au trait fin, à moitié hors du cadre en bas à droite : présent sans gêner la lecture */
-  .voie-engrenage {
-    position: absolute; z-index: -1; right: -22%; bottom: -30%; width: min(78%, 460px);
-    fill: none; stroke: #fff; stroke-width: .6; stroke-linejoin: round;
-    opacity: .07;
-    animation: tourne 90s linear infinite;
-    transition: opacity .4s;
-  }
-  .voie-service:hover .voie-engrenage { opacity: .12; }
-  @keyframes tourne { to { rotate: 360deg; } }
-  /* Drapeau en fond de la zone d'accueil, derrière le titre et les panneaux */
-  .accueil { position: relative; isolation: isolate; overflow: hidden; }
-  .damier {
-    position: absolute; z-index: -1; pointer-events: none;
-    right: -3%; top: -4%; width: clamp(300px, 42vw, 620px);
-    opacity: .06; rotate: -8deg;
-  }
-  .damier .mat { stroke: #fff; stroke-width: 2.5; stroke-linecap: round; }
-  .damier .pommeau { fill: #fff; }
-  .damier .contour { fill: rgb(255 255 255 / .04); stroke: rgb(255 255 255 / .6); stroke-width: 1.2; stroke-linejoin: round; }
-  .damier .cases { fill: url(#damier-reflet); }
-  /* Le tissu flotte doucement, accroché au mât */
-  .damier .tissu { transform-box: fill-box; transform-origin: left center; animation: flotte 3.5s ease-in-out infinite alternate; }
-  @keyframes flotte { to { transform: skewY(-3deg) scaleX(.96); } }
-
-  /* Marquage de route (ligne pointillée) entre les sections, estompé aux extrémités */
-  section + section { position: relative; }
-  section + section::before {
-    content: ''; position: absolute; top: 0; left: 50%; translate: -50% 0;
-    width: min(1200px, 100% - 2rem); height: 2px;
-    background: repeating-linear-gradient(90deg, rgb(255 255 255 / .1) 0 32px, transparent 32px 56px);
-    mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+  .accueil h1 { font-size: clamp(2rem, 3.6vw, 2.9rem); margin: 0 0 1.5rem; text-wrap: balance; }
+  .heros .btn { padding: .85em 1.4em; font-size: 1.05rem; }
+  /* object-position : sur un cadrage plus étroit, on garde la voiture (un peu à droite du centre) */
+  .heros-img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: 62% 50%; border-radius: var(--radius); }
+  @media (max-width: 800px) {
+    .heros { grid-template-columns: 1fr; }
+    .heros-img { aspect-ratio: 16 / 10; }
   }
 
   /* Compteur de vitesse en fond de l'encadré du bas ; l'aiguille monte au survol */
   .appel { position: relative; isolation: isolate; }
   .compteur-fond {
     position: absolute; z-index: -1; right: -3rem; top: 50%; translate: 0 -50%; width: 280px;
-    fill: none; stroke: rgb(255 255 255 / .07); stroke-width: 1.5; stroke-linecap: round;
+    fill: none; stroke: var(--line); stroke-width: 1.5; stroke-linecap: round;
   }
   .compteur-fond .graduations { stroke-width: 6; stroke-linecap: butt; stroke-dasharray: 1 11; }
   .compteur-fond .aiguille { stroke-width: 2; transform-box: view-box; transform-origin: 50px 55px; transition: transform 1.2s var(--ease); }
-  .compteur-fond circle { fill: rgb(255 255 255 / .07); stroke: none; }
+  .compteur-fond circle { fill: var(--line); stroke: none; }
   .appel:hover .aiguille { transform: rotate(50deg); }
 
-  .voie-contenu { padding: clamp(1.25rem, 3vw, 2rem); display: grid; gap: .75rem; justify-items: start; }
-  .voie-num { font: 700 .85rem var(--titre); color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
-  .voie h2 { margin: 0; font-size: clamp(1.7rem, 3.4vw, 2.5rem); }
-  .voie p { margin: 0; color: #c9cdd4; }
-  /* Tout le panneau est cliquable (lien étiré) ; le bouton « Réserver » passe au-dessus */
-  .voie-lien { text-decoration: none; }
-  .voie-lien::after { content: ''; position: absolute; inset: 0; z-index: 1; }
-  .voie-lien:focus-visible { outline: none; }
-  .voie:has(.voie-lien:focus-visible) { outline: 2px solid var(--text); outline-offset: 3px; }
-  .voie-action { position: relative; z-index: 2; }
-  .voie-services { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; color: #c9cdd4; }
-  .voie-services li { display: flex; align-items: center; gap: .6rem; }
-  .voie-services :global(svg) { width: 1.1rem; height: 1.1rem; flex: none; color: var(--muted); }
-  /* Une colonne (téléphone, fenêtre réduite) : cartes horizontales, photo à gauche, comme les cartes véhicules.
-     Placé APRÈS toutes les règles .voie : même spécificité, donc c'est l'ordre qui décide. */
-  @media (max-width: 800px) {
-    .voie { min-height: 0; align-items: stretch; }
-    .voie:has(.voie-img) { padding-left: 32%; }
-    .voie-img { inset: 0 auto 0 0; width: 32%; }
-    /* plus de texte sur la photo ; liste détaillée sur /prestations ; « 01 · Acheter » redondant avec le titre */
-    .voie::before, .voie-engrenage, .voie-services, .voie-num { display: none; }
-    .voie-contenu { padding: .7rem .85rem; gap: .35rem; }
-    .voie h2 { font-size: 1.1rem; }
-    .voie h2 br { display: none; } /* titre sur une ligne */
-    .voie p { font-size: .85rem; line-height: 1.35; }
-    .voie .btn { padding: .4em .8em; font-size: .85rem; }
-  }
 
   /* ---------- Avant / après ---------- */
   .avap { display: grid; gap: 2rem; align-items: center; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
@@ -336,37 +182,42 @@ const engrenage = `M${dents.join('L')}Z`;
   }
   .cote { position: absolute; inset: 0; display: grid; align-items: center; color: var(--muted); font-weight: 600; }
   .cote img { width: 100%; height: 100%; object-fit: cover; }
-  .avant { justify-items: start; padding-left: 8%; background: repeating-linear-gradient(45deg, #23272d 0 14px, #1e2126 14px 28px); }
+  .avant { justify-items: start; padding-left: 8%; background: repeating-linear-gradient(45deg, var(--surface-3) 0 14px, var(--surface-2) 14px 28px); }
   .apres {
     justify-items: end; padding-right: 8%; text-align: right;
-    background: radial-gradient(circle at 65% 40%, #3b414b, #272b32 70%);
+    background: radial-gradient(circle at 65% 40%, var(--bg), var(--surface-2) 70%);
     clip-path: inset(0 0 0 var(--pos));
   }
   .cote:has(img) { padding: 0; }
   /* Emplacement vide : texte en bas, loin de la poignée centrale */
   .cote span { align-self: end; margin-bottom: 1.2rem; max-width: 38%; font-size: .85rem; }
-  .poignee { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; translate: -1px 0; background: #fff; pointer-events: none; }
-  .poignee::after {
-    content: '‹ ›'; position: absolute; top: 50%; left: 50%; translate: -50% -50%;
-    width: 44px; height: 44px; display: grid; place-items: center;
-    border-radius: 50%; background: #fff; color: var(--bg); font-weight: 700; letter-spacing: .1em;
+  .poignee { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; translate: -1px 0; background: #fff; box-shadow: 0 0 6px rgb(0 0 0 / .35); pointer-events: none; }
+  /* Engrenage du logo en pastille ronde graphite (le logo est prévu pour fond sombre), cerclée du même blanc que la ligne */
+  .poignee-logo {
+    position: absolute; top: 50%; left: 50%; translate: -50% -50%;
+    display: grid; padding: 8px;
+    border-radius: 50%; background: #14161a; border: 2px solid #fff;
     box-shadow: 0 6px 20px rgb(0 0 0 / .5);
   }
   .comparateur input {
     position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0;
     opacity: 0; cursor: ew-resize; touch-action: pan-y; /* le défilement vertical de la page reste possible */
   }
-  .comparateur:has(input:focus-visible) .poignee::after { outline: 2px solid var(--text); outline-offset: 3px; }
+  .comparateur:has(input:focus-visible) .poignee-logo { outline: 2px solid var(--text); outline-offset: 3px; }
   .etiquette {
     position: absolute; top: .8rem; padding: .2rem .7rem; border-radius: 999px; pointer-events: none;
-    background: rgb(20 22 26 / .75); font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    background: rgb(20 22 26 / .75); color: #fff; font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
   }
   .e-avant { left: .8rem; }
   .e-apres { right: .8rem; }
 
   /* ---------- Zone d'intervention ---------- */
+  /* Fond blanc opaque : masque les traces de pneu de main.traces (global.css) sur cette section */
+  .fond-uni { background: var(--bg); }
   .zone { display: grid; gap: 2rem; align-items: center; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   @media (max-width: 800px) { .zone { grid-template-columns: 1fr; } }
+  /* Sur 2 colonnes : avant/après à gauche (la carte reste à droite). Sur téléphone, le texte reste au-dessus (ordre du HTML). */
+  @media (min-width: 801px) { .comparateur { order: -1; } }
   .zone-infos { list-style: none; padding: 0; margin: 1.25rem 0 0; display: grid; gap: .9rem; }
   .zone-infos li { display: flex; gap: .8rem; align-items: start; }
   .zone-infos :global(svg) { width: 1.2rem; height: 1.2rem; flex: none; margin-top: .2rem; color: var(--muted); }
@@ -384,8 +235,7 @@ const engrenage = `M${dents.join('L')}Z`;
     width: 100%; max-width: 560px; aspect-ratio: 1; justify-self: center; isolation: isolate;
     border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface-2); font: inherit;
   }
-  /* Thème sombre : tuiles OSM inversées et désaturées (le cercle et le point gardent leurs couleurs) */
-  .carte-osm :global(.leaflet-tile-pane) { filter: invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.4); }
+  /* TODO(human) : aspect des tuiles OSM sur la page blanche (filtre CSS sur .leaflet-tile-pane). Le cercle et le point gardent leurs couleurs. */
   .zone-itineraire { margin-top: 1.5rem; }
   .carte-bloc { margin: 0; width: 100%; max-width: 560px; justify-self: center; }
   .carte-bloc figcaption { margin-top: .6rem; font-size: .85rem; text-align: center; }
@@ -397,18 +247,18 @@ const engrenage = `M${dents.join('L')}Z`;
     background: var(--surface-2); color: var(--text); border-color: var(--line);
   }
   .carte-osm :global(.leaflet-bar a:hover) { background: var(--line); }
-  .carte-osm :global(.leaflet-control-attribution) { background: rgb(20 22 26 / .8); color: var(--muted); }
+  .carte-osm :global(.leaflet-control-attribution) { color: var(--muted); }
   .carte-osm :global(.leaflet-control-attribution a) { color: var(--text); }
   .carte-osm :global(.bulle-carte) {
     background: var(--surface-2); color: var(--text); border: 1px solid var(--line-fort);
-    font-weight: 700; font-size: .85rem; box-shadow: 0 6px 16px -6px rgb(0 0 0 / .8);
+    font-weight: 700; font-size: .85rem; box-shadow: 0 6px 16px -6px rgb(20 22 26 / .35);
   }
   .carte-osm :global(.bulle-carte::before) { border-top-color: var(--line-fort); }
 
   /* Téléphone, fenêtre réduite : titre, espaces, comparateur et carte plus compacts */
   @media (max-width: 800px) {
     section { padding-block: 2rem; }
-    .accueil { padding-block: 1.25rem 1.5rem; }
+    .accueil { padding-block: 2.25rem 1.5rem; }
     .accueil h1 { font-size: 1.6rem; margin-bottom: .9rem; }
     .avap, .zone { gap: 1.25rem; }
     /* Bandeau 16:10 plafonné (photos 4:3 légèrement recadrées en haut et en bas) */

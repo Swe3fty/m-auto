@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 2000">
+  <!-- Fond de l'accueil : deux traces de dérapage, affichées une seule fois en haut de page (rien ne dépasse en haut ni en bas).
+       Chaque trace = un trait de 320 de large découpé par masque : pointillés = sculptures du pneu,
+       centre retiré = écart entre les deux roues. Les deux traces ne se touchent pas (sinon un masque efface l'autre). -->
+  <defs>
+    <g id="traces" fill="none">
+      <path d="M -150 160 C 450 80, 1050 200, 1230 540 S 1380 940, 1760 960"/>
+      <path d="M 1760 1340 C 1200 1300, 760 1360, 560 1560 S 300 1800, -150 1760"/>
+    </g>
+    <!-- Gomme : bande pleine de chaque roue -->
+    <mask id="gomme">
+      <use href="#traces" stroke="#fff" stroke-width="320"/>
+      <use href="#traces" stroke="#000" stroke-width="150"/>
+    </mask>
+    <!-- Sculptures : blocs extérieurs, puis blocs intérieurs décalés -->
+    <mask id="sculptures">
+      <use href="#traces" stroke="#fff" stroke-width="320" stroke-dasharray="18 12"/>
+      <use href="#traces" stroke="#000" stroke-width="235"/>
+      <use href="#traces" stroke="#fff" stroke-width="235" stroke-dasharray="18 12" stroke-dashoffset="15"/>
+      <use href="#traces" stroke="#000" stroke-width="150"/>
+    </mask>
+  </defs>
+  <!-- Très discret, comme le drapeau à damier de l'accueil (opacité .06) -->
+  <rect width="1600" height="2000" fill="#14161a" fill-opacity=".02" mask="url(#gomme)"/>
+  <rect width="1600" height="2000" fill="#14161a" fill-opacity=".05" mask="url(#sculptures)"/>
+</svg>

@@ -98,7 +98,8 @@ const nomFichier = `${estDevis ? 'Devis' : 'Facture'} ${numero(doc)} - ${doc.cli
 
       <footer class="pied">
         {site.nom} — {site.responsable}, entrepreneur individuel — SIRET {site.siret}<br />
-        Médiateur de la consommation : {site.mediateur.nom}, {site.mediateur.adresse} — {site.mediateur.site}
+        Médiateur de la consommation : {site.mediateur.nom}, {site.mediateur.adresse} — {site.mediateur.site}<br />
+        Conditions générales de vente : {new URL('/cgv/', Astro.url).href}
       </footer>
     </main>
 
@@ -111,7 +112,7 @@ const nomFichier = `${estDevis ? 'Devis' : 'Facture'} ${numero(doc)} - ${doc.cli
 <style is:global>
   @page { size: A4; margin: 14mm; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: #e9eaed; color: #14161a; font: 14px/1.5 'Inter Variable', system-ui, sans-serif; }
+  body { margin: 0; background: #e9eaed; color: #14161a; font: 14px/1.5 Aptos, 'Inter Variable', system-ui, sans-serif; }
   .outils { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; max-width: 210mm; margin: 1rem auto; padding: 0 1rem; }
   .outils a { color: #14161a; }
   .outils button { font: inherit; font-weight: 700; padding: .7em 1.3em; border: 0; border-radius: 10px; background: #e10600; color: #fff; cursor: pointer; }

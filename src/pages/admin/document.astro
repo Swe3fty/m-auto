@@ -183,7 +183,7 @@ const titre = doc ? `${doc.type === 'devis' ? 'Devis' : 'Facture'} ${numero(doc)
   .retour:hover { color: var(--text); }
   .entete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
   .entete h1 { margin: 0; }
-  .info { color: #6fdc8c; margin: 0; }
+  .info { color: var(--ok); margin: 0; }
   .note { margin: 0; padding: .7rem 1rem; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); }
   .note a { color: var(--text); }
   .bloc fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 1rem; }
@@ -221,5 +221,5 @@ const titre = doc ? `${doc.type === 'devis' ? 'Devis' : 'Facture'} ${numero(doc)
 
   .actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
   .actions form { margin: 0; }
-  .lien-danger { background: none; border: 0; padding: 0; font: inherit; font-size: .9rem; color: #ff8a80; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .lien-danger { background: none; border: 0; padding: 0; font: inherit; font-size: .9rem; color: var(--red); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 </style>

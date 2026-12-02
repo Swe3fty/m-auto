@@ -1,11 +1,13 @@
 ---
 // Logo vectoriel redessiné d'après le visuel Instagram (engrenage chromé + « M&Auto » italique + trait rouge).
 // `papier` : version foncée pour fond blanc (devis, factures imprimés).
-const { hauteur = 44, tourne = false, papier = false } = Astro.props;
+// `engrenage` : l'engrenage seul, sans texte ni trait (poignée du comparateur de l'accueil).
+const { hauteur = 44, tourne = false, papier = false, engrenage = false } = Astro.props;
 const gid = `chrome-${Math.random().toString(36).slice(2, 8)}`; // id unique : le logo peut apparaître plusieurs fois
 const teintes = papier ? ['#7a7f88', '#2b2e33', '#5d6168'] : ['#ffffff', '#9a9aa2', '#e8e8ec'];
 ---
-<svg viewBox="0 0 330 100" height={hauteur} role="img" aria-label="M&Auto" class:list={['logo-svg', { tourne }]}>
+<!-- Largeur explicite : sans elle, un <svg> vaut width 100 %, et s'écrase dans un conteneur à largeur « au contenu » (poignée du comparateur) -->
+<svg viewBox={engrenage ? '0 0 100 100' : '0 0 330 100'} height={hauteur} width={hauteur * (engrenage ? 1 : 3.3)} role="img" aria-label="M&Auto" class:list={['logo-svg', { tourne }]}>
   <defs>
     <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color={teintes[0]} />
@@ -18,10 +20,12 @@ const teintes = papier ? ['#7a7f88', '#2b2e33', '#5d6168'] : ['#ffffff', '#9a9aa
     <circle cx="50" cy="50" r="40" stroke-width="12" stroke-dasharray="10.47 10.47" />
     <circle cx="50" cy="50" r="33" stroke-width="9" />
   </g>
-  <!-- Trait rouge -->
-  <path class="trait" d="M88 74 L324 66 L318 74 L84 80 Z" fill="#e10600" />
-  <text x="94" y="64" fill={papier ? '#14161a' : '#fff'} font-family="'Barlow Condensed', 'Arial Narrow', sans-serif"
-        font-style="italic" font-weight="700" font-size="58" letter-spacing="1">M&amp;Auto</text>
+  {!engrenage && <>
+    <!-- Trait rouge -->
+    <path class="trait" d="M88 74 L324 66 L318 74 L84 80 Z" fill="#e10600" />
+    <text x="94" y="64" fill={papier ? '#14161a' : '#fff'} font-family="'Barlow Condensed', 'Arial Narrow', sans-serif"
+          font-style="italic" font-weight="700" font-size="58" letter-spacing="1">M&amp;Auto</text>
+  </>}
 </svg>
 
 <style>

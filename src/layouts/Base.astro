@@ -59,15 +59,40 @@ const navigation = [
       </div>
     </header>
     <script>
+      // En-tête en pilule dès qu'on quitte le haut de la page
+      const header = document.querySelector('.header')!;
+      const ovale = () => header.classList.toggle('ovale', scrollY > 10);
+      addEventListener('scroll', ovale, { passive: true });
+      ovale(); // page rouverte déjà défilée (retour arrière)
+
+      // Apparition au défilement : sections et blocs .reveal situés sous l'écran au chargement.
+      // Ceux déjà visibles ne sont pas touchés ; un bloc dans une section qui apparaît déjà est ignoré (pas d'effet en double).
+      const io = new IntersectionObserver((entrees) => entrees.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.replace('cache', 'apparait');
+        io.unobserve(e.target);
+      }), { rootMargin: '0px 0px -10% 0px' });
+      for (const el of document.querySelectorAll('main > section, .reveal')) {
+        if (el.getBoundingClientRect().top > innerHeight && !el.parentElement?.closest('.cache')) {
+          el.classList.add('cache');
+          io.observe(el);
+        }
+      }
+
       // Bulle du menu : glisse sous l'onglet visé (souris ou clavier), revient sur la page active en sortant.
       const nav = document.querySelector<HTMLElement>('.nav-verre');
       const bulle = nav?.querySelector<HTMLElement>('.bulle');
       const actif = bulle?.parentElement;
       if (nav && bulle && actif) {
+        let gauchePrec = 0;
         const viser = (lien: Element | null) => {
           const a = actif.getBoundingClientRect();
           const l = lien?.getBoundingClientRect() ?? a;
-          bulle.style.setProperty('--gauche', `${l.left - a.left}px`);
+          const gauche = l.left - a.left;
+          // Effet liquide : le bord arrière part en retard (délais dans l'ordre « left, right » du CSS)
+          if (gauche !== gauchePrec) bulle.style.transitionDelay = gauche > gauchePrec ? '.07s, 0s' : '0s, .07s';
+          gauchePrec = gauche;
+          bulle.style.setProperty('--gauche', `${gauche}px`);
           bulle.style.setProperty('--droite', `${a.right - l.right}px`);
         };
         // Doigt : pas de survol (sinon la bulle part puis revient pendant le tap)
@@ -81,20 +106,23 @@ const navigation = [
       }
     </script>
 
-    <main>
+    <main class:list={{ traces: page === '/' }}>
       <slot />
     </main>
 
     <footer class="footer">
-      <div class="wrap pied-grille">
+      <!-- Bandeau du haut : grand logo, accroche et réseaux à droite -->
+      <div class="wrap pied-haut">
+        <a class="logo pied-logo" href="/" aria-label="Accueil M&Auto"><Logo hauteur={110} /></a>
         <div class="pied-marque">
-          <Logo hauteur={46} />
           <p>{site.accroche}</p>
           <div class="reseaux">
             <a href={liens.instagram} target="_blank" rel="noopener"><Icone nom="instagram" />Instagram</a>
-            <a href={liens.tiktok} target="_blank" rel="noopener">TikTok</a>
+            <a href={liens.tiktok} target="_blank" rel="noopener"><Icone nom="tiktok" />TikTok</a>
           </div>
         </div>
+      </div>
+      <div class="wrap pied-grille">
         <nav class="pied-col" aria-label="Plan du site">
           <strong class="titre-pied">Navigation</strong>
           <a href="/">Accueil</a>
@@ -111,7 +139,10 @@ const navigation = [
       <div class="pied-bas">
         <div class="wrap">
           <span>© {new Date().getFullYear()} {site.nom}</span>
-          <span><a href="/mentions-legales/">Mentions légales</a> · <a href="/connexion" rel="nofollow">Admin</a></span>
+          <span>
+            <a href="/mentions-legales/">Mentions légales</a> · <a href="/confidentialite/">Confidentialité</a> ·
+            <a href="/cgv/">CGV</a> · <a class="pied-admin" href="/connexion" rel="nofollow">Admin</a>
+          </span>
         </div>
       </div>
     </footer>

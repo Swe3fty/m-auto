@@ -3,20 +3,36 @@
 @import '@fontsource-variable/inter';
 
 :root {
-  /* Graphite légèrement bleuté : moins dur qu'un noir pur */
-  --bg: #14161a;
-  --surface: #1b1e23;
-  --surface-2: #23272d;
-  --line: #30353d;
-  --line-fort: #4b525d;  /* bordures au survol */
-  --text: #f1f2f4;
-  --muted: #a4aab4;      /* contraste 7.5:1 sur --bg */
-  /* Rouge réservé : logo, bouton d'action principal, badge Vendu (texte blanc dessus : contraste 4.8:1) */
+  /* Contenu sur fond blanc. L'en-tête, le pied de page et les panneaux photo gardent le graphite (.sombre ci-dessous). */
+  --bg: #ffffff;
+  --surface: #ffffff;    /* cartes blanches, détachées du fond par leur liseré */
+  --surface-2: #f3f4f6;  /* champs, boutons secondaires */
+  --surface-3: #e8eaed;  /* survol */
+  --line: #dfe2e6;
+  --line-fort: #b4bac3;  /* bordures au survol */
+  --text: #14161a;
+  --muted: #5b616b;      /* contraste 6.2:1 sur blanc */
+  --ok: #1a7f37;         /* messages « enregistré ✔ » */
+  /* Rouge réservé : logo, bouton d'action principal, badge Vendu, erreurs (contraste 4.9:1 sur blanc) */
   --red: #e10600;
   --radius: 12px;
   --titre: 'Montserrat Variable', 'Montserrat', system-ui, sans-serif; /* titres droits : plus lisibles que l'italique étroit */
   --ease: cubic-bezier(.2, .8, .2, 1);
+  color-scheme: light;
+}
+/* Graphite légèrement bleuté (moins dur qu'un noir pur) : mêmes noms de variables, valeurs sombres */
+.header, .footer, .sombre {
+  --bg: #14161a;
+  --surface: #1b1e23;
+  --surface-2: #23272d;
+  --surface-3: #2a2f36;
+  --line: #30353d;
+  --line-fort: #4b525d;
+  --text: #f1f2f4;
+  --muted: #a4aab4;      /* contraste 7.5:1 sur --bg */
+  --ok: #6fdc8c;
   color-scheme: dark;
+  color: var(--text);
 }
 
 * { box-sizing: border-box; }
@@ -25,12 +41,22 @@ html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   color: var(--text);
-  font: 16px/1.6 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  background: radial-gradient(1100px 520px at 90% -8%, rgb(255 255 255 / .04), transparent 65%) no-repeat, var(--bg);
+  /* Aptos (Microsoft) non hébergeable : affichée seulement si installée chez le visiteur, sinon Inter */
+  font: 16px/1.6 Aptos, 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  /* Pied de page toujours collé en bas, même quand la page est courte (ex. un seul véhicule en vente) */
+  min-height: 100dvh;
+  display: flex; flex-direction: column;
 }
+main { flex: 1 0 auto; }
+/* Traces de pneu en fond (accueil seulement). 1100 px minimum : sur téléphone on voit le milieu, en gros.
+   Image WebP précalculée depuis public/traces-pneu.svg : le SVG (masques) se redessinait à chaque repeint et ralentissait la page.
+   Après modification du SVG : node -e "require('sharp')('public/traces-pneu.svg',{density:86.4}).webp({lossless:true}).toFile('public/traces-pneu.webp')" */
+/* Une seule fois en haut de page (pas de répétition) : pas trop de traces sur l'accueil */
+main.traces { background: url('/traces-pneu.webp') center top / max(100%, 1100px) auto no-repeat; }
 img { max-width: 100%; display: block; }
 a { color: inherit; }
-::selection { background: var(--line-fort); color: #fff; }
+::selection { background: var(--text); color: var(--bg); }
 h1, h2, h3 {
   font-family: var(--titre);
   font-weight: 700;
@@ -63,12 +89,28 @@ h3 { font-size: 1.15rem; }
 .lien-fleche:hover span { transform: translateX(4px); }
 
 /* ---------- En-tête collant ---------- */
+/* Bande graphite pleine : tranche nettement sur le fond blanc de la page */
 .header {
   position: sticky; top: 0; z-index: 20;
-  background: linear-gradient(rgb(20 22 26 / .92), rgb(20 22 26 / .55) 70%, rgb(20 22 26 / 0));
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  transition: top .35s var(--ease), margin .35s var(--ease), padding .35s var(--ease), border-radius .35s var(--ease), box-shadow .35s;
 }
-.header .logo svg { filter: drop-shadow(0 1px 8px rgb(0 0 0 / .6)); } /* lisible sur une photo claire */
-/* Restent immobiles pendant les transitions entre pages (nommés un par un, pas l'en-tête entier) */
+/* Dès qu'on défile (classe posée par le script de Base.astro) : pilule flottante.
+   50% - 680px : pilule de 1360px max, 80px d'air autour du .wrap de 1200px ; le contenu ne bouge pas sur grand écran. */
+.header.ovale {
+  top: .6rem;
+  margin-inline: max(.5rem, 50% - 680px);
+  /* +8px de hauteur ; la marge négative rend ces 8px au flux : le contenu dessous ne saute pas */
+  padding-block: 4px; margin-bottom: -8px;
+  border-radius: 39px; /* moitié de la hauteur (77px) : ovale parfait sur ordinateur */
+  border-bottom-color: transparent;
+  box-shadow: 0 10px 30px rgb(0 0 0 / .22);
+}
+/* Transitions entre pages : l'en-tête a son propre nom, sinon il glisse et s'efface avec la page (root)
+   pendant que logo, onglets et bouton restent en place. Après défilement, la pilule se transforme alors
+   en bande d'un seul mouvement. Les éléments nommés à l'intérieur sont capturés à part (la bulle glisse toujours). */
+.header { view-transition-name: entete; }
 .header .logo { view-transition-name: logo; }
 .nav-verre { view-transition-name: nav; }
 .header .btn-reserver { view-transition-name: reserver; }
@@ -79,12 +121,15 @@ h3 { font-size: 1.15rem; }
 @media (max-width: 700px) {
   .header .wrap { display: flex; justify-content: space-between; }
 }
-/* Pilule des 3 onglets : fond plein, liseré discret */
+/* Pilule des 3 onglets en « verre liquide », sans bordure : voile blanc translucide + reflets internes
+   (lumière en haut, halo doux en bas). L'en-tête étant plein, pas de flou d'arrière-plan : rien à flouter derrière. */
 .nav-verre {
   display: flex; gap: .2rem; padding: .3rem;
   border-radius: 999px;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgb(255 255 255 / .09), rgb(255 255 255 / .03));
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / .16),
+    inset 0 -8px 14px -10px rgb(255 255 255 / .14);
   isolation: isolate; /* la bulle (z-index -1) passe sous le texte de TOUS les onglets, même ceux placés avant elle */
 }
 .nav-verre a {
@@ -103,9 +148,18 @@ h3 { font-size: 1.15rem; }
    Au survol ou au clavier, elle glisse sous l'onglet visé (--gauche/--droite posés par le script de Base.astro). */
 .bulle {
   position: absolute; inset: 0 var(--droite, 0px) 0 var(--gauche, 0px); z-index: -1; border-radius: inherit;
-  background: var(--surface-2);
+  /* Goutte de verre : reflet bombé en haut, plus claire que la pilule, ombre portée légère */
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgb(255 255 255 / .22), transparent 60%),
+    linear-gradient(180deg, rgb(255 255 255 / .16), rgb(255 255 255 / .07));
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / .35),
+    inset 0 -1px 2px rgb(255 255 255 / .08),
+    0 2px 8px rgb(0 0 0 / .35);
   view-transition-name: nav-bulle;
-  transition: left .35s var(--ease), right .35s var(--ease);
+  /* Léger dépassement à l'arrivée, comme un liquide. Le script de Base.astro retarde le bord arrière
+     (transition-delay) : la goutte s'étire dans le sens du mouvement puis se resserre. */
+  transition: left .45s cubic-bezier(.34, 1.4, .64, 1), right .45s cubic-bezier(.34, 1.4, .64, 1);
 }
 /* Téléphone : logo + Réserver sur la 1re ligne, pilule des onglets pleine largeur sur la 2e */
 @media (max-width: 600px) {
@@ -135,14 +189,14 @@ h3 { font-size: 1.15rem; }
   transition: border-color .2s, background-color .2s, transform .15s var(--ease);
 }
 .btn svg { width: 1.15em; height: 1.15em; flex: none; }
-.btn:hover { border-color: var(--line-fort); background-color: #2a2f36; }
+.btn:hover { border-color: var(--line-fort); background-color: var(--surface-3); }
 .btn:active { transform: scale(.97); }
 .btn-red { background-color: var(--red); border-color: var(--red); color: #fff; }
 .btn-red:hover { background-color: #c40500; border-color: #c40500; }
-/* Bouton clair : action forte sans rouge (le rouge reste réservé à « Réserver » et aux CTA principaux) */
+/* Bouton contrasté (couleur du texte) : action forte sans rouge (le rouge reste réservé à « Réserver » et aux CTA principaux).
+   Graphite sur la page blanche, blanc dans les zones .sombre. */
 .btn-clair { background-color: var(--text); border-color: var(--text); color: var(--bg); }
-.btn-clair:hover { background-color: #fff; border-color: #fff; }
-.btn-ghost { background-color: rgb(255 255 255 / .06); border-color: rgb(255 255 255 / .14); backdrop-filter: blur(6px); }
+.btn-clair:hover { background-color: var(--muted); border-color: var(--muted); }
 .btns { display: flex; flex-wrap: wrap; gap: .6rem; }
 
 /* ---------- Barre de contact ---------- */
@@ -165,7 +219,7 @@ section { padding-block: 3rem; }
 .vcarte:hover {
   transform: translateY(-4px);
   border-color: var(--line-fort);
-  box-shadow: 0 22px 40px -22px rgb(0 0 0 / .9);
+  box-shadow: 0 22px 40px -22px rgb(20 22 26 / .35);
 }
 .vcarte .media { aspect-ratio: 4 / 3; position: relative; overflow: hidden; }
 .vcarte .media img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s var(--ease); }
@@ -208,7 +262,7 @@ section { padding-block: 3rem; }
 
 /* Fond « chargement » animé sous les photos (recouvert dès que l'image arrive) */
 .charge {
-  background: linear-gradient(100deg, var(--surface-2) 30%, #2c3037 50%, var(--surface-2) 70%) 0 0 / 300% 100%;
+  background: linear-gradient(100deg, var(--surface-2) 30%, var(--surface-3) 50%, var(--surface-2) 70%) 0 0 / 300% 100%;
   animation: brille 1.6s linear infinite;
 }
 
@@ -231,15 +285,16 @@ section { padding-block: 3rem; }
   color: var(--muted);
   font-size: .95rem;
 }
-.pied-grille {
-  display: grid; gap: 2rem 3rem;
-  grid-template-columns: minmax(240px, 1.4fr) repeat(2, minmax(180px, 1fr));
-  padding-block: 3rem 2.5rem;
+/* Bandeau : grand logo à gauche, accroche + réseaux à droite (passent dessous sur téléphone) */
+.pied-haut {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem 3rem;
+  padding-block: 3rem 2rem; border-bottom: 1px solid var(--line);
 }
-@media (max-width: 720px) { .pied-grille { grid-template-columns: 1fr 1fr; } .pied-marque { grid-column: 1 / -1; } }
-@media (max-width: 420px) { .pied-grille { grid-template-columns: 1fr; } }
-.pied-marque { display: grid; gap: 1rem; align-content: start; }
+.pied-logo svg { width: min(100%, 363px); height: auto; } /* 110 px de haut, rétrécit sur petit écran */
+.pied-marque { display: grid; gap: 1rem; }
 .pied-marque p { margin: 0; max-width: 34ch; }
+@media (min-width: 721px) { .pied-marque { justify-items: end; text-align: right; } }
+.pied-grille { display: flex; flex-wrap: wrap; gap: 2rem 6rem; padding-block: 2rem 2.5rem; }
 .reseaux { display: flex; flex-wrap: wrap; gap: .5rem; }
 .reseaux a {
   display: inline-flex; align-items: center; gap: .45em;
@@ -250,17 +305,29 @@ section { padding-block: 3rem; }
 }
 .reseaux a:hover { border-color: var(--line-fort); background: var(--surface-2); }
 .reseaux svg { width: 1.05em; height: 1.05em; }
-.pied-col { display: grid; gap: .45rem; align-content: start; }
+.pied-col { display: grid; gap: .6rem; align-content: start; }
 .pied-col a { color: var(--muted); text-decoration: none; justify-self: start; transition: color .2s; }
 .pied-col a:hover { color: var(--text); }
 .footer .titre-pied {
   font-family: var(--titre); font-weight: 700; font-size: .95rem; color: var(--text);
   text-transform: uppercase; letter-spacing: .06em; margin-bottom: .3rem;
 }
-.pied-bas { background: #08090b; border-top: 1px solid rgb(255 255 255 / .05); font-size: .85rem; }
-.pied-bas .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; padding-block: 1rem; }
-.pied-bas a { color: var(--muted); text-underline-offset: 3px; text-decoration-color: var(--line-fort); }
-.pied-bas a:hover { color: var(--text); }
+.pied-bas { background: #08090b; border-top: 1px solid rgb(255 255 255 / .05); font-size: 1rem; }
+.pied-bas .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding-block: 1.2rem; }
+/* Liens légaux bien visibles ; « Admin » reste discret */
+.pied-bas a { color: var(--text); font-weight: 600; text-underline-offset: 3px; text-decoration-color: var(--line-fort); }
+.pied-bas a:hover { text-decoration-color: currentColor; }
+.pied-bas .pied-admin { color: var(--muted); font-weight: 400; font-size: .85rem; }
+
+/* ---------- Pages légales (mentions, confidentialité, CGV) ---------- */
+.legal { max-width: 760px; }
+.legal h2 { font-size: 1.2rem; margin-top: 1.6em; }
+.legal h3 { font-size: 1rem; margin: 1.2em 0 .4em; }
+.legal a { color: var(--text); }
+.legal li { margin-bottom: .3em; }
+.legal .maj { color: var(--muted); font-size: .9rem; }
+.legal .encadre { padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); font-size: .95rem; }
+.legal .encadre p { margin: 0 0 .6em; }
 
 /* ---------- Formulaires (admin) ---------- */
 label { display: grid; gap: .3rem; font-weight: 600; font-size: .95rem; }
@@ -273,7 +340,7 @@ input, select, textarea {
   width: 100%;
   transition: border-color .2s, box-shadow .2s;
 }
-input:focus, select:focus, textarea:focus { outline: none; border-color: var(--muted); box-shadow: 0 0 0 3px rgb(255 255 255 / .12); }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--muted); box-shadow: 0 0 0 3px var(--line); }
 textarea { min-height: 8em; resize: vertical; }
 .check { display: flex; align-items: center; gap: .5rem; }
 .check input { width: auto; accent-color: var(--red); }
@@ -296,14 +363,11 @@ textarea { min-height: 8em; resize: vertical; }
   ::view-transition-new(root) { animation: .45s .05s var(--ease) both vt-entre; }
   ::view-transition-group(*) { animation-duration: .5s; animation-timing-function: var(--ease); }
 
-  /* Apparition au défilement, pilotée par le scroll (CSS seul) */
-  @supports (animation-timeline: view()) {
-    .reveal {
-      animation: apparition linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 30%;
-    }
-  }
+}
+/* Apparition au défilement (classes posées par le script de Base.astro). Écran seulement : à l'impression, tout reste visible. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .cache { opacity: 0; }
+  .apparait { animation: apparition .8s var(--ease) both; }
 }
 @keyframes vt-sort { to { opacity: 0; transform: translateY(-12px); } }
 @keyframes vt-entre { from { opacity: 0; transform: translateY(18px); } }

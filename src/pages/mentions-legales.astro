@@ -4,7 +4,7 @@ import { site } from '../site';
 ---
 <Base titre="Mentions légales" noindex>
   <section>
-    <div class="wrap texte">
+    <div class="wrap legal">
       <h1>Mentions légales</h1>
 
       <h2>Éditeur du site</h2>
@@ -30,49 +30,10 @@ import { site } from '../site';
         {site.mediateur.nom} — {site.mediateur.adresse} — <a href={site.mediateur.site} rel="noopener">{site.mediateur.site.replace(/^https?:\/\//, '')}</a>
       </p>
 
-      <h2>Véhicules d’occasion : garanties légales</h2>
+      <h2>Vente, données personnelles et cookies</h2>
       <p>
-        Les véhicules vendus par {site.nom} à des particuliers bénéficient de la garantie légale de conformité
-        (articles L217-3 et suivants du Code de la consommation) et de la garantie des vices cachés
-        (articles 1641 et suivants du Code civil). Les informations des annonces sont fournies à titre indicatif
-        et ne constituent pas un document contractuel : seuls le bon de commande et la facture font foi.
-      </p>
-
-      <h2>Données personnelles</h2>
-      <p>
-        Responsable du traitement : {site.responsable} ({site.nom}), {site.adresse}.
-      </p>
-      <p>
-        Le formulaire « Réserver » collecte votre nom, votre téléphone, votre véhicule et le détail de votre demande.
-        Ces informations servent uniquement à vous recontacter pour organiser l’intervention, à votre demande
-        (base légale : mesures précontractuelles, art. 6.1.b du RGPD). Elles ne sont ni revendues ni utilisées
-        à des fins publicitaires, et seul {site.nom} y a accès. Elles sont supprimées une fois la demande traitée,
-        et au plus tard 12 mois après leur envoi.
-      </p>
-      <p>
-        Votre adresse IP est enregistrée pour limiter les envois abusifs (base légale : intérêt légitime, sécurité du site)
-        et effacée au bout de 24 heures.
-      </p>
-      <p>
-        Le site est hébergé par Cloudflare (sous-traitant), qui peut traiter des données aux États-Unis dans le cadre du
-        Data Privacy Framework UE–États-Unis. Si vous nous contactez par WhatsApp ou Instagram, vos messages passent
-        par ces services (Meta), soumis à leur propre politique de confidentialité.
-      </p>
-      <p>
-        La carte de la page d’accueil est fournie par OpenStreetMap : en l’affichant, votre navigateur transmet votre
-        adresse IP aux serveurs de la fondation OpenStreetMap (Royaume-Uni), sans cookie. Données cartographiques
-        © les contributeurs d’<a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> (licence ODbL).
-      </p>
-      <p>
-        Vous disposez d’un droit d’accès, de rectification, d’effacement, de limitation et d’opposition sur vos données :
-        écrivez à <a href={`mailto:${site.email}`}>{site.email}</a>. Si vous estimez que vos droits ne sont pas respectés,
-        vous pouvez adresser une réclamation à la CNIL (<a href="https://www.cnil.fr" rel="noopener">www.cnil.fr</a>).
-      </p>
-
-      <h2>Cookies</h2>
-      <p>
-        Ce site ne dépose aucun cookie de suivi ni de mesure d’audience. Seul un cookie de session, strictement
-        nécessaire, est utilisé pour l’espace d’administration réservé à {site.nom} : il ne nécessite pas votre consentement.
+        Les prestations et la vente de véhicules sont régies par nos <a href="/cgv/">conditions générales de vente</a>.
+        L’utilisation de vos données et les cookies sont décrits dans notre <a href="/confidentialite/">politique de confidentialité</a>.
       </p>
 
       <h2>Photos et contenus</h2>
@@ -81,8 +42,9 @@ import { site } from '../site';
       </p>
       <!-- FICTIF : retirer cette liste quand les vraies photos de M&Auto remplaceront ces photos d'illustration.
            Licences CC BY / CC BY-SA : citer l'auteur et la licence est obligatoire tant qu'elles sont en ligne. -->
-      <p>Photos d’illustration des prestations (Wikimedia Commons, recadrées et redimensionnées) :</p>
+      <p>Photos d’illustration (Wikimedia Commons, recadrées et redimensionnées) :</p>
       <ul>
+        <li>Accueil : <a href="https://commons.wikimedia.org/wiki/File:Road_Warrior_(Unsplash).jpg" rel="noopener">Evgeny Tchebotarev</a>, domaine public (CC0).</li>
         <li>Nettoyage et mécanique : Shixart1985, licence <a href="https://creativecommons.org/licenses/by/2.0/deed.fr" rel="noopener">CC BY 2.0</a>
           (<a href="https://commons.wikimedia.org/wiki/File:Water_sprays_from_a_power_washer_onto_a_black_car_as_steam_rises,_highlighting_the_cleaning_process.jpg" rel="noopener">photo 1</a>,
           <a href="https://commons.wikimedia.org/wiki/File:Close_up_of_a_car_mechanic_pulling_the_oil_stick_from_the_car_and_checking_oil_levels.jpg" rel="noopener">photo 2</a>).</li>
@@ -93,9 +55,3 @@ import { site } from '../site';
     </div>
   </section>
 </Base>
-
-<style>
-  .texte { max-width: 760px; }
-  .texte h2 { font-size: 1.2rem; margin-top: 1.5em; }
-  .texte a { color: var(--text); }
-</style>

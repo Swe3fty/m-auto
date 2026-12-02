@@ -150,7 +150,7 @@ const equipements = v?.equipements.split('\n').map((e) => e.trim()).filter(Boole
   .compteur {
     position: absolute; right: .8rem; bottom: .8rem;
     padding: .35rem .75rem; border-radius: 999px;
-    background: rgb(20 22 26 / .7); backdrop-filter: blur(6px);
+    background: rgb(20 22 26 / .7); color: #fff; backdrop-filter: blur(6px);
     font-size: .9rem; font-weight: 600;
   }
   @media (max-width: 600px) { .galerie { grid-template-columns: repeat(3, 1fr); } }
@@ -187,5 +187,5 @@ const equipements = v?.equipements.split('\n').map((e) => e.trim()).filter(Boole
   }
   .equip li::before { content: '✓'; color: var(--muted); font-weight: 700; margin-right: .45rem; }
   .equip li:hover { border-color: var(--line-fort); }
-  .description p { white-space: pre-line; margin: 0; color: #d5d8dd; }
+  .description p { white-space: pre-line; margin: 0; }
 </style>

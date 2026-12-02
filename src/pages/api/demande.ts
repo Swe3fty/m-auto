@@ -9,7 +9,7 @@ const HEURE = 3600;
 const MAX_PAR_IP = 3;      // demandes par adresse IP et par heure
 const MAX_GLOBAL = 40;     // demandes par jour, tous IP confondus (inondation par un robot)
 const LIEUX = ['atelier', 'domicile'];
-const MOMENTS = ['matin', 'apres-midi', 'indifferent'];
+const MOMENTS = ['matin', 'apres-midi']; // « indifferent » n'est plus proposé (reste lisible dans l'admin pour les anciennes demandes)
 
 const reponse = (status: number, erreur?: string) =>
   new Response(JSON.stringify(erreur ? { erreur } : { ok: true }), {
@@ -37,9 +37,9 @@ export const POST: APIRoute = async ({ request }) => {
 
   if (!prestations.some((p) => p.titre === champs.prestation)) return reponse(400, 'Prestation inconnue.');
   if (!LIEUX.includes(champs.lieu)) return reponse(400, 'Lieu inconnu.');
-  if (!MOMENTS.includes(champs.moment)) return reponse(400, 'Moment inconnu.');
+  if (!MOMENTS.includes(champs.moment)) return reponse(400, 'Choisissez le matin ou l’après-midi.');
   if (!champs.vehicule) return reponse(400, 'Indiquez votre véhicule.');
-  if (champs.date_souhaitee && !/^\d{4}-\d{2}-\d{2}$/.test(champs.date_souhaitee)) return reponse(400, 'Date invalide.');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(champs.date_souhaitee)) return reponse(400, 'Choisissez une date.');
   if (!champs.nom) return reponse(400, 'Indiquez votre nom.');
   const chiffres = champs.telephone.replace(/\D/g, '');
   if (!/^\+?[\d\s.()-]+$/.test(champs.telephone) || chiffres.length < 9 || chiffres.length > 15) {

@@ -1,8 +1,9 @@
 ---
+// Contact : message Instagram ou demande de réservation. TikTok sert à la pub (liens du pied de page), pas au contact.
 import Icone from './Icone.astro';
 import { liens } from '../site';
 ---
 <div class="contact-bar">
   <a class="btn btn-red" href={liens.instagramDM} target="_blank" rel="noopener"><Icone nom="instagram" />Instagram</a>
-  <a class="btn" href={liens.tiktok} target="_blank" rel="noopener"><Icone nom="tiktok" />TikTok</a>
+  <button type="button" class="btn" data-reserver><Icone nom="calendrier" />Réserver</button>
 </div>
