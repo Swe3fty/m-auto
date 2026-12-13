@@ -3,11 +3,11 @@ import Base from '../layouts/Base.astro';
 import ContactBar from '../components/ContactBar.astro';
 import Icone from '../components/Icone.astro';
 import Logo from '../components/Logo.astro';
-import { site, avantApres, zone, formatCentimes, libelleDeplacement } from '../site';
-import { prestationsAvecPrix, centimesParKm } from '../lib/tarifs';
+import { site, liens, avantApres, zone, formatCentimes, libelleDeplacement, prestations } from '../site';
+import { centimesParKm } from '../lib/tarifs';
 
-const [prestations, prixKm] = await Promise.all([prestationsAvecPrix(), centimesParKm()]);
-const nettoyage = prestations[0];
+const prixKm = await centimesParKm();
+const nettoyage = prestations[0]; // texte seulement : les prestations sont sur devis
 // Photo FICTIVE d'illustration (Wikimedia Commons, CC0, crédit dans mentions-legales.astro) : à remplacer par une vraie photo M&Auto.
 const photoAccueil = '/accueil/voiture.webp';
 ---
@@ -19,8 +19,8 @@ const photoAccueil = '/accueil/voiture.webp';
         <p class="sur-titre entree">{site.nom} · Finistère</p>
         <h1 class="entree" style="--d: 1">Un pépin mécanique&nbsp;? Envie d’un CarPlay&nbsp;? <span class="muted">On s’occupe de votre voiture.</span></h1>
         <div class="btns entree" style="--d: 2">
-          <a class="btn btn-clair" href="/vehicules/">Véhicules <Icone nom="fleche" /></a>
-          <a class="btn btn-clair" href="/prestations/">Prestations <Icone nom="fleche" /></a>
+          <a class="btn btn-clair" href="/vehicules/">Véhicules</a>
+          <a class="btn btn-clair" href="/prestations/">Prestations</a>
         </div>
       </div>
       <img class="heros-img entree" style="--d: 3" src={photoAccueil} width="1280" height="854"
@@ -34,15 +34,15 @@ const photoAccueil = '/accueil/voiture.webp';
       <div class="avap-texte reveal">
         <h2 class="titre-section">Les résultats parlent</h2>
         <p class="muted">{avantApres?.legende ?? nettoyage.texte}</p>
-        <p class="prix">{nettoyage.prix}</p>
-        <button type="button" class="btn btn-red" data-reserver={nettoyage.titre}>Réserver un nettoyage</button>
+        <p class="prix">Sur devis</p>
+        <a class="btn btn-red" href={liens.instagramDM} target="_blank" rel="noopener"><Icone nom="instagram" />Demander un devis</a>
       </div>
       <div class="comparateur reveal">
         <div class="cote avant">
-          {avantApres ? <img src={avantApres.avant} alt="Avant le nettoyage" loading="lazy" /> : <span>Photo « avant »<br />à venir</span>}
+          {avantApres ? <img src={avantApres.avant} alt="Poste de conduite avec tapis de sol sales, avant le nettoyage" loading="lazy" /> : <span>Photo « avant »<br />à venir</span>}
         </div>
         <div class="cote apres">
-          {avantApres ? <img src={avantApres.apres} alt="Après le nettoyage" loading="lazy" /> : <span>Photo « après »<br />à venir</span>}
+          {avantApres ? <img src={avantApres.apres} alt="Poste de conduite avec tapis de sol propres, après le nettoyage" loading="lazy" /> : <span>Photo « après »<br />à venir</span>}
         </div>
         <span class="etiquette e-avant" aria-hidden="true">Avant</span>
         <span class="etiquette e-apres" aria-hidden="true">Après</span>
@@ -57,7 +57,7 @@ const photoAccueil = '/accueil/voiture.webp';
     <div class="wrap zone">
       <div class="reveal">
         <h2 class="titre-section">Pas le temps de passer au garage&nbsp;?</h2>
-        <p class="accroche-zone">On passe chez vous. Choisissez « à domicile » en réservant.</p>
+        <p class="accroche-zone">On passe chez vous. Précisez-le en demandant votre devis.</p>
         <ul class="zone-infos">
           <li><Icone nom="cle" /><span><strong>Atelier</strong>{site.adresse}</span></li>
           <li><Icone nom="maison" /><span><strong>À domicile</strong>{site.zone}</span></li>
@@ -97,7 +97,7 @@ const photoAccueil = '/accueil/voiture.webp';
         </svg>
         <div>
           <h2>Une question ? Un essai ?</h2>
-          <p class="muted">Écrivez-nous sur Instagram ou faites une demande de réservation.</p>
+          <p class="muted">Écrivez-nous sur Instagram, devis gratuit.</p>
         </div>
         <ContactBar />
       </div>
@@ -107,8 +107,19 @@ const photoAccueil = '/accueil/voiture.webp';
 
 <script>
   // Comparateur avant / après : le curseur (input range natif) gère souris, doigt et flèches du clavier.
-  document.querySelectorAll<HTMLInputElement>('.comparateur input').forEach((r) =>
-    r.addEventListener('input', () => r.parentElement!.style.setProperty('--pos', `${r.value}%`)));
+  // Au premier passage à l'écran, la poignée fait un aller-retour (classe .demo) pour montrer qu'elle se glisse ;
+  // toucher le curseur arrête la démo.
+  document.querySelectorAll<HTMLInputElement>('.comparateur input').forEach((r) => {
+    const comp = r.parentElement!;
+    const stop = () => comp.classList.remove('demo');
+    r.addEventListener('input', () => { stop(); comp.style.setProperty('--pos', `${r.value}%`); });
+    r.addEventListener('pointerdown', stop);
+    new IntersectionObserver(([e], obs) => {
+      if (!e.isIntersecting) return;
+      obs.disconnect();
+      comp.classList.add('demo');
+    }, { threshold: 0.6 }).observe(comp);
+  });
 
   // Carte OpenStreetMap : Leaflet (~40 Ko) n'est téléchargé que lorsque la carte approche de l'écran.
   const boite = document.querySelector<HTMLElement>('.carte-osm');
@@ -175,9 +186,11 @@ const photoAccueil = '/accueil/voiture.webp';
   @media (max-width: 800px) { .avap { grid-template-columns: 1fr; } }
   .avap-texte { display: grid; gap: .8rem; justify-items: start; }
   .avap-texte p, .avap-texte h2 { margin: 0; }
+  /* Photos en hauteur (format téléphone 9:16), affichées entières ; largeur bornée pour tenir à l'écran */
   .comparateur {
     --pos: 50%;
-    position: relative; aspect-ratio: 4 / 3; overflow: hidden;
+    position: relative; aspect-ratio: 9 / 16; overflow: hidden;
+    width: min(100%, 45vh); justify-self: center;
     border-radius: var(--radius); border: 1px solid var(--line);
   }
   .cote { position: absolute; inset: 0; display: grid; align-items: center; color: var(--muted); font-weight: 600; }
@@ -210,6 +223,12 @@ const photoAccueil = '/accueil/voiture.webp';
   }
   .e-avant { left: .8rem; }
   .e-apres { right: .8rem; }
+  /* Démo de la poignée : --pos déclarée en pourcentage pour que le navigateur sache l'animer en douceur.
+     Animée sur les enfants, pas sur .comparateur : son animation d'apparition (.apparait) n'est pas écrasée.
+     Mouvement réduit : coupée par la règle globale de global.css. */
+  @property --pos { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+  @keyframes balaye { 30% { --pos: 22%; } 70% { --pos: 78%; } }
+  .demo :is(.apres, .poignee) { animation: balaye 2.4s .3s ease-in-out; }
 
   /* ---------- Zone d'intervention ---------- */
   /* Fond blanc opaque : masque les traces de pneu de main.traces (global.css) sur cette section */
@@ -261,8 +280,7 @@ const photoAccueil = '/accueil/voiture.webp';
     .accueil { padding-block: 2.25rem 1.5rem; }
     .accueil h1 { font-size: 1.6rem; margin-bottom: .9rem; }
     .avap, .zone { gap: 1.25rem; }
-    /* Bandeau 16:10 plafonné (photos 4:3 légèrement recadrées en haut et en bas) */
-    .comparateur { width: 100%; max-width: 400px; aspect-ratio: 16 / 10; }
+    .comparateur { width: min(100%, 40vh); }
     .carte-bloc { max-width: 420px; }
     .carte-osm { aspect-ratio: 16 / 10; }
     .zone-itineraire { margin-top: 1rem; }

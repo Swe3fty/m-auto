@@ -1,11 +1,11 @@
 ---
 import Icone from './Icone.astro';
 import type { Prestation } from '../lib/tarifs';
-// `i` : position (affiche 01, 02…). `complet` : avec le texte détaillé (page Prestations).
+// `i` : position (affiche 01, 02…). `complet` : avec le texte détaillé (page Prestations),
+// tout sur devis : la carte mène au bloc « Demander un devis » (#devis) de la page.
 const { p, i, complet = false } = Astro.props as { p: Prestation; i: number; complet?: boolean };
-const Tag = complet ? 'article' : 'a';
 ---
-<Tag class="carte presta reveal" href={complet ? undefined : '/prestations/'}>
+<a class="carte presta reveal" href={complet ? '#devis' : '/prestations/'}>
   {complet && (
     <div class="media charge">
       <img src={p.photo} alt="" width="800" height="600" loading="lazy" decoding="async" />
@@ -16,9 +16,9 @@ const Tag = complet ? 'article' : 'a';
     <span class="icone" aria-hidden="true"><Icone nom={p.icone} /></span>
     <h3>{p.titre}</h3>
     {complet && <p>{p.texte}</p>}
-    <div class="prix btn">{p.prix}</div>
+    <div class="prix btn">{complet ? 'Sur devis' : p.prix}</div>
   </div>
-</Tag>
+</a>
 
 <style>
   .presta {

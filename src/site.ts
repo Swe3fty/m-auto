@@ -7,7 +7,7 @@ export const site = {
   tiktok: 'mauto348',
   adresse: '29830 Plouguin', // rue à compléter
   zone: 'Déplacement possible jusqu’à 10 km autour de l’atelier', // même valeur que `zone.rayonKm`
-  horaires: 'Le samedi et le dimanche, 9 h – 19 h', // heures FICTIVES ; jours aussi vérifiés dans Reserver.astro (date souhaitée)
+  horaires: 'Le samedi et le dimanche, 9 h – 19 h', // heures FICTIVES
   // Mentions légales (micro-entreprise)
   responsable: 'Prénom Nom', // FICTIF
   siret: '000 000 000 00000', // FICTIF
@@ -28,7 +28,7 @@ export const prestations = [
   {
     id: 'nettoyage',
     titre: 'Nettoyage intérieur & extérieur',
-    texte: 'Aspiration, shampoing des sièges et tapis, plastiques, vitres, lavage carrosserie et jantes.',
+    texte: 'Aspiration, shampoing des sièges et tapis, plastiques et vitres.',
     prixDefaut: 49 as number | null, // FICTIF — modifiable dans l'admin (page Tarifs)
     icone: 'goutte' as const,
     photo: '/prestations/nettoyage.webp',
@@ -76,9 +76,13 @@ export const formatCentimes = (c: number) =>
 export const libelleDeplacement = (centimesParKm: number) =>
   centimesParKm > 0 ? `${formatCentimes(centimesParKm)} / km` : 'offert';
 
-// Comparateur avant/après de l'accueil : chemins de 2 photos dans public/ (même cadrage, format 4:3).
-// null = emplacements « photo à venir ». À FOURNIR par M&Auto.
-export const avantApres = null as { avant: string; apres: string; legende: string } | null;
+// Comparateur avant/après de l'accueil : chemins de 2 photos dans public/ (même cadrage, en hauteur, format 9:16).
+// null = emplacements « photo à venir ». Originaux dans assets/.
+export const avantApres = {
+  avant: '/accueil/nettoyage-avant.webp',
+  apres: '/accueil/nettoyage-apres.webp',
+  legende: 'Nettoyage intérieur : tapis de sol, plastiques et vide-poches.',
+} as { avant: string; apres: string; legende: string } | null;
 
 // Carte OpenStreetMap « zone d'intervention » de l'accueil : point de l'atelier + cercle du rayon de déplacement.
 // Position = bourg de Plouguin ; à affiner avec l'adresse exacte (clic droit sur openstreetmap.org → « Afficher l'adresse »).

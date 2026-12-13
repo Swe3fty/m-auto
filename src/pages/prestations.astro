@@ -31,15 +31,15 @@ const prestations = await prestationsAvecPrix(); // prix modifiables dans l'admi
       <div class="grille grille-4">
         {prestations.map((p, i) => <PrestaCard p={p} i={i} complet />)}
       </div>
-      <p class="muted">Tarifs indicatifs, devis gratuit selon le véhicule et l’intervention.</p>
+      <p class="muted">Devis gratuit selon le véhicule et l’intervention.</p>
     </div>
   </section>
-  <section>
+  <section id="devis">
     <div class="wrap">
       <div class="appel carte reveal">
         <div>
           <h2>Demander un devis</h2>
-          <p class="muted">Un message sur Instagram avec une photo du véhicule, ou une demande de réservation.</p>
+          <p class="muted">Un message sur Instagram avec une photo du véhicule.</p>
         </div>
         <ContactBar />
       </div>
@@ -66,6 +66,8 @@ const prestations = await prestationsAvecPrix(); // prix modifiables dans l'admi
     30% { opacity: 1; filter: drop-shadow(0 0 .3em #ffb020); }
   }
   .intro { max-width: 60ch; margin-bottom: 1.5rem; }
+  /* Cible des cartes : arrêt sous la pilule d'en-tête (~87px), sinon elle masque le haut du bloc */
+  #devis { scroll-margin-top: 4rem; }
   .insta {
     display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.25rem;
     padding: 1.1rem 1.4rem; margin-bottom: 2rem; text-decoration: none;

@@ -2,7 +2,6 @@
 import '../styles/global.css';
 import Logo from '../components/Logo.astro';
 import Icone from '../components/Icone.astro';
-import Reserver from '../components/Reserver.astro';
 import { site, liens } from '../site';
 
 interface Props {
@@ -19,8 +18,8 @@ const imageAbs = image ? new URL(image, Astro.url).href : undefined;
 const page = Astro.url.pathname;
 const navigation = [
   { href: '/', nom: 'Accueil', actif: page === '/' },
-  { href: '/vehicules/', nom: 'Véhicules', actif: page.startsWith('/vehicules') || page.startsWith('/v/') },
   { href: '/prestations/', nom: 'Prestations', actif: page.startsWith('/prestations') },
+  { href: '/vehicules/', nom: 'Occasions', actif: page.startsWith('/vehicules') || page.startsWith('/v/') },
 ];
 ---
 <!doctype html>
@@ -52,9 +51,9 @@ const navigation = [
           ))}
         </nav>
         {!admin && (
-          <button type="button" class="btn btn-red btn-reserver" data-reserver aria-label="Réserver une prestation">
-            <Icone nom="calendrier" /><span>Réserver</span>
-          </button>
+          <a class="btn btn-red btn-devis" href={liens.instagramDM} target="_blank" rel="noopener" aria-label="Demander un devis sur Instagram">
+            <Icone nom="instagram" /><span>Devis</span>
+          </a>
         )}
       </div>
     </header>
@@ -126,8 +125,8 @@ const navigation = [
         <nav class="pied-col" aria-label="Plan du site">
           <strong class="titre-pied">Navigation</strong>
           <a href="/">Accueil</a>
-          <a href="/vehicules/">Véhicules</a>
           <a href="/prestations/">Prestations</a>
+          <a href="/vehicules/">Occasions</a>
         </nav>
         <div class="pied-col">
           <strong class="titre-pied">Atelier</strong>
@@ -146,7 +145,5 @@ const navigation = [
         </div>
       </div>
     </footer>
-
-    {!admin && <Reserver />}
   </body>
 </html>

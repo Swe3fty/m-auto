@@ -8,20 +8,19 @@ Site d'une micro-entreprise du Finistère (atelier à Plouguin) : vente de véhi
 **Site public**
 - Accueil : accroche, accès aux véhicules et aux prestations, comparateur avant / après, zone d'intervention sur carte (OpenStreetMap).
 - Catalogue des véhicules et fiche détaillée de chaque véhicule (galerie photos, caractéristiques, lien Leboncoin).
-- Prestations avec leurs tarifs, et demande de réservation (atelier ou à domicile, avec frais de déplacement au km).
+- Prestations avec leurs tarifs (atelier ou à domicile, avec frais de déplacement au km) ; demande de devis par message Instagram.
 - Pages légales : mentions légales, politique de confidentialité, CGV.
 - Aucun cookie tiers ni traceur.
 
 **Espace administrateur** (`/connexion`)
 - Ajout et modification des véhicules, envoi des photos (redimensionnées dans le navigateur, en WebP).
-- Suivi des demandes de réservation.
 - Modification des tarifs, avec aperçu.
 - Devis et factures imprimables.
 
 ## Technique
 
 - [Astro](https://astro.build) en rendu serveur sur **Cloudflare Workers** (`@astrojs/cloudflare`) ; les pages statiques sont prérendues.
-- **D1** (binding `DB`) : véhicules, demandes, tarifs, documents, tentatives de connexion.
+- **D1** (binding `DB`) : véhicules, tarifs, documents, tentatives de connexion.
 - **Workers KV** (binding `PHOTOS`) : photos des véhicules.
 - Authentification de l'admin par cookie de session signé (HMAC), mot de passe haché.
 - Pas de framework UI : CSS dans `src/styles/global.css` et dans chaque composant.

@@ -7,10 +7,15 @@
       <path d="M -150 160 C 450 80, 1050 200, 1230 540 S 1380 940, 1760 960"/>
       <path d="M 1760 1340 C 1200 1300, 760 1360, 560 1560 S 300 1800, -150 1760"/>
     </g>
+    <!-- Efface la roue du haut de la première trace (au-dessus du titre) jusqu'à la photo de l'accueil.
+         Zone = au-dessus de l'axe de la trace (début de la courbe coupé à t = 0,66), fermée par la perpendiculaire en (917 269) :
+         la coupure tombe derrière la photo de 1100 à 1920 px de large (bord gauche de la photo ≈ x 800 à toutes les largeurs). -->
+    <path id="sans-roue-haut" d="M -150 160 C 246 107, 642 142, 917 269 L 1050 -20 L -150 -20 Z"/>
     <!-- Gomme : bande pleine de chaque roue -->
     <mask id="gomme">
       <use href="#traces" stroke="#fff" stroke-width="320"/>
       <use href="#traces" stroke="#000" stroke-width="150"/>
+      <use href="#sans-roue-haut" fill="#000"/>
     </mask>
     <!-- Sculptures : blocs extérieurs, puis blocs intérieurs décalés -->
     <mask id="sculptures">
@@ -18,6 +23,7 @@
       <use href="#traces" stroke="#000" stroke-width="235"/>
       <use href="#traces" stroke="#fff" stroke-width="235" stroke-dasharray="18 12" stroke-dashoffset="15"/>
       <use href="#traces" stroke="#000" stroke-width="150"/>
+      <use href="#sans-roue-haut" fill="#000"/>
     </mask>
   </defs>
   <!-- Très discret, comme le drapeau à damier de l'accueil (opacité .06) -->

@@ -71,7 +71,7 @@ const equipements = v?.equipements.split('\n').map((e) => e.trim()).filter(Boole
           <dl class="tuiles">
             {tuiles.map(([k, val]) => <div><dt>{k}</dt><dd>{val}</dd></div>)}
           </dl>
-          {!v.vendu && <ContactBar />}
+          {!v.vendu && <ContactBar devis={false} />}
           {v.lien_leboncoin && !v.vendu && (
             <a class="btn lbc" href={v.lien_leboncoin} target="_blank" rel="noopener">Voir l’annonce Leboncoin ↗</a>
           )}
